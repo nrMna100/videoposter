@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Orchid\Attachment\Attachable;
+use Orchid\Filters\Filterable;
+use Orchid\Screen\AsSource;
+
+class Theme extends Model
+{
+    use AsSource, Attachable, Filterable;
+
+    protected $fillable = [
+        'template',
+        'title_color',
+        'description_color',
+        'departure_background',
+        'departure_color',
+        'destination_background',
+        'destination_color',
+        'date_background',
+        'date_color',
+        'price_background',
+        'price_color',
+        'background_type',
+    ];
+}

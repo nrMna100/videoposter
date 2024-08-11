@@ -1,0 +1,7 @@
+.bootstrap-tagsinput,
+.chosen-choices,
+.chosen-single,
+.form-control,
+.form-range {
+    max-width: 100%;
+}
