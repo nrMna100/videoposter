@@ -12,6 +12,8 @@ class Theme extends Model
     use AsSource, Attachable, Filterable;
 
     protected $fillable = [
+        'name',
+        'is_active',
         'template',
         'title_color',
         'description_color',
@@ -24,5 +26,9 @@ class Theme extends Model
         'price_background',
         'price_color',
         'background_type',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean'
     ];
 }

@@ -4,7 +4,7 @@
         id="icon"
         rel="icon"
     >
-    @vite(['resources/css/app.css'])
+    @vite(['resources/scss/app.scss'])
     @vite(['resources/js/app.js'])
 @endpush
 

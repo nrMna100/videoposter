@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('themes', function (Blueprint $table) {
             $table->id();
+            $table->string('name')->nullable();
+            $table->boolean('is_active')->nullable();
             $table->integer('template')->nullable();
             $table->string('title_color')->nullable();
             $table->string('description_color')->nullable();

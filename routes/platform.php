@@ -18,7 +18,8 @@ use App\Orchid\Screens\PlatformScreen;
     use App\Orchid\Screens\Product\ProductListScreen;
     use App\Orchid\Screens\Role\RoleEditScreen;
 use App\Orchid\Screens\Role\RoleListScreen;
-use App\Orchid\Screens\User\UserEditScreen;
+    use App\Orchid\Screens\Theme\ThemeListScreen;
+    use App\Orchid\Screens\User\UserEditScreen;
 use App\Orchid\Screens\User\UserListScreen;
 use App\Orchid\Screens\User\UserProfileScreen;
 use Illuminate\Support\Facades\Route;
@@ -53,12 +54,19 @@ Route::screen('/tour/list', ProductListScreen::class)
         ->push('Список туров', route('platform.product.list')))
     ->name('platform.product.list');
 
-// Product list
+// Product edit
 Route::screen('/tour/{product}/edit', ProductEditScreen::class)
     ->breadcrumbs(fn (Trail $trail, $product) => $trail
         ->parent('platform.product.list')
         ->push('Информация о туре - ' . $product->city_ru . ' ('.$product->country()->first()?->name_ru.')', route('platform.product.edit', $product->id)))
     ->name('platform.product.edit');
+
+// Theme list
+Route::screen('/theme/list', ThemeListScreen::class)
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('platform.index')
+        ->push('Список тем', route('platform.theme.list')))
+    ->name('platform.theme.list');
 
 // Platform > Profile
 Route::screen('profile', UserProfileScreen::class)

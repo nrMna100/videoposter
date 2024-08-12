@@ -45,7 +45,11 @@ class PlatformProvider extends OrchidServiceProvider
 
             Menu::make('Список туров')
                 ->icon('list-stars')
-                ->route('platform.product.list')
+                ->route('platform.product.list'),
+
+            Menu::make('Список тем')
+                ->icon('brush')
+                ->route('platform.theme.list')
                 ->divider(),
 
             Menu::make(__('Users'))
