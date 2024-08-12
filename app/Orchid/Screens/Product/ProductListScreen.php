@@ -29,7 +29,7 @@ class ProductListScreen extends Screen
     public function query(): iterable
     {
         return [
-            'products' => Product::defaultSort('name_ru', 'asc')->paginate()
+            'products' => Product::defaultSort('city_ru', 'asc')->paginate()
         ];
     }
 
