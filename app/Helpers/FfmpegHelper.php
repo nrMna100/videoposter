@@ -2,7 +2,26 @@
 
 	namespace App\Helpers;
 
-	class FfmpegHelper
-	{
+    use Carbon\Carbon;
+    use FFMpeg\Format\Video\X264;
+    use Illuminate\Support\Facades\Storage;
+    use ProtoneMedia\LaravelFFMpeg\Filters\WatermarkFactory;
+    use ProtoneMedia\LaravelFFMpeg\Support\FFMpeg;
 
+    class FfmpegHelper
+	{
+        public function createPost(string $video_path, string $watermark_path, string $directory, string $lang) {
+            $postfix = Carbon::now()->timestamp;
+
+            FFMpeg::open($video_path)
+                ->resize(540, 960)
+                ->addWatermark(function(WatermarkFactory $watermark) use($watermark_path) {
+                    $watermark->open($watermark_path);
+                })
+                ->export()
+                ->inFormat(new X264)
+                ->save("{$directory}post_{$lang}_{$postfix}.mp4");
+
+            Storage::delete($watermark_path);
+        }
 	}

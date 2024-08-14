@@ -6,7 +6,7 @@
                     @php($post_url_prefix = app()->env === 'local' ? 'http://localhost:8000' : 'https://videoposter.dk.agency')
                     <div class="col-xl-2 col-md-4 col-12">
                         <a href="{{$post_url_prefix}}{{$post->url}}" data-fancybox>
-                            <video src="{{$post_url_prefix}}{{$post->url}}"></video>
+                            <video src="{{$post_url_prefix}}{{$post->url}}" class="img-fluid"></video>
                         </a>
                         <div class="nav command-bar justify-content-center d-flex align-items-center gap-2 flex-wrap-reverse flex-sm-nowrap">
                             <div class="form-group mb-0 mt-2">
