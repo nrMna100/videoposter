@@ -9,7 +9,8 @@
         "laravel/framework": "^11.9",
         "laravel/tinker": "^2.9",
         "orchid/platform": "^14.27",
-        "pbmedia/laravel-ffmpeg": "^8.5"
+        "pbmedia/laravel-ffmpeg": "^8.5",
+	    "ext-imagick": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

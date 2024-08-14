@@ -49,7 +49,11 @@ class PlatformProvider extends OrchidServiceProvider
 
             Menu::make('Список тем')
                 ->icon('brush')
-                ->route('platform.theme.list')
+                ->route('platform.theme.list'),
+
+            Menu::make('Каналы уведомлений')
+                ->icon('chat-left-dots')
+                ->route('platform.notification.channels')
                 ->divider(),
 
             Menu::make(__('Users'))

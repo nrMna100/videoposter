@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Orchid\Attachment\Attachable;
 use Orchid\Filters\Filterable;
@@ -21,6 +22,11 @@ class Product extends Model
         'city_kz',
     ];
 
+    public function cities():HasMany
+    {
+        return $this->HasMany(ProductCity::class, 'product_id');
+    }
+
     public function country():BelongsTo
     {
         return $this->belongsTo(Country::class, 'country_id');
@@ -28,6 +34,6 @@ class Product extends Model
 
     public function theme():HasOne
     {
-        return $this->HasOne(Theme::class, 'theme_id');
+        return $this->HasOne(Theme::class, 'id', 'theme_id');
     }
 }

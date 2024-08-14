@@ -1,0 +1,206 @@
+<?php
+
+	namespace App\Helpers;
+
+	use App\Models\Product;
+    use Carbon\Carbon;
+    use Illuminate\Support\Facades\Storage;
+    use Imagick;
+    use ImagickDraw;
+    use ImagickException;
+    use ImagickPixel;
+    use Orchid\Attachment\Models\Attachment;
+
+    class ImagickHelper
+	{
+        public $product;
+        public $attachment;
+
+        public function __construct(Product $product, Attachment $attachment = null)
+        {
+            $this->product = $product;
+            $this->attachment = $attachment;
+        }
+
+        /**
+         * Create post image
+         *
+         * @param string $type = image, video
+         * @return void
+         * @throws ImagickException
+         */
+        public function createPost(string $type)
+        {
+            foreach (['kz', 'ru'] as $lang) {
+                // Создаём сцену
+                $img = new Imagick();
+                $img->setCompression(1);
+                $img->newImage(540, 960, new ImagickPixel('transparent'));
+                $img->setImageFormat('png');
+                $img->setAntiAlias(true);
+
+                if ($type === 'image') {
+                    // Добавляем фон
+                    $bg = new Imagick(storage_path('app/public/' . $this->attachment->path . $this->attachment->name . '.' . $this->attachment->extension));
+                    $bg->scaleImage(540, 960);
+                    $img->compositeImage($bg, Imagick::COMPOSITE_OVER, 0, 0);
+                }
+
+                $theme = $this->product->theme()->first();
+
+                // Добавляем страну
+                $country = new ImagickDraw();
+                $country->setFillColor(new ImagickPixel($theme->title_color));
+                $country->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                $country->setFontSize(60);
+                $country->setGravity(Imagick::GRAVITY_CENTER );
+                $img->annotateImage($country, 0, -300, 0, mb_strtoupper($this->product->country()->first()?->{'name_'.$lang}));
+
+                if ($this->product->theme()->first()?->template === 1) {
+                    // Добавляем подпись
+                    if ($this->product->description) {
+                        foreach ($this->explodeString($this->product->description) as $key => $row) {
+                            $description = new ImagickDraw();
+                            $description->setFillColor(new ImagickPixel($theme->description_color));
+                            $description->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                            $description->setFontSize(16);
+                            $description->setGravity(Imagick::GRAVITY_CENTER);
+                            $img->annotateImage($description, 0, -230 + ($key * 30), 0, $row);
+                        }
+                    }
+
+                    // Добавляем города
+                    if ($this->product->cities()) {
+                        foreach ($this->product->cities()->get() as $key => $city) {
+                            // Добавляем фон
+                            $city_bg = new ImagickDraw();
+                            $city_bg->setStrokeOpacity(0);
+                            $city_bg->setFillColor(new ImagickPixel('#FFFFFF'));
+                            $city_bg->roundRectangle(90, 500 + ($key * 140), 450, 618 + ($key * 140), 10, 10);;
+                            $img->drawImage($city_bg);
+
+                            // Добавляем фон названия города
+                            $city_name_bg = new ImagickDraw();
+                            $city_name_bg->setStrokeOpacity(0);
+                            $city_name_bg->setFillColor(new ImagickPixel($theme->departure_background));
+                            $city_name_bg->roundRectangle(150, 510 + ($key * 140), 390, 540 + ($key * 140), 6, 6);;
+                            $img->drawImage($city_name_bg);
+
+                            // Добавляем название города
+                            $city_name = new ImagickDraw();
+                            $city_name->setFillColor(new ImagickPixel($theme->departure_color));
+                            $city_name->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                            $city_name->setFontSize(20);
+                            $city_name->setGravity(Imagick::GRAVITY_CENTER);
+                            $img->annotateImage($city_name, 0, 46 + ($key * 140), 0, 'Вылет из ' . $city->{'name_'.$lang});
+
+                            // Добавляем фон даты
+                            $city_date_bg = new ImagickDraw();
+                            $city_date_bg->setStrokeOpacity(0);
+                            $city_date_bg->setFillColor(new ImagickPixel($theme->date_background));
+                            $city_date_bg->roundRectangle(150, 550 + ($key * 140), 390, 580 + ($key * 140), 6, 6);;
+                            $img->drawImage($city_date_bg);
+
+                            // Добавляем дату
+                            $city_date = new ImagickDraw();
+                            $city_date->setFillColor(new ImagickPixel($theme->date_color));
+                            $city_date->setFont(storage_path('app/public/fonts/Rubik-SemiBold.ttf'));
+                            $city_date->setFontSize(16);
+                            $city_date->setGravity(Imagick::GRAVITY_CENTER);
+                            $img->annotateImage($city_date, 0, 86 + ($key * 140), 0, Carbon::parse($city->date)->format('d.m') . ' на ' . $city->night_count . ' ночей');
+
+                            // Добавляем фон цены
+                            $city_price_bg = new ImagickDraw();
+                            $city_price_bg->setStrokeOpacity(0);
+                            $city_price_bg->setFillColor(new ImagickPixel($theme->date_background));
+                            $city_price_bg->roundRectangle(150, 584 + ($key * 140), 390, 614 + ($key * 140), 6, 6);;
+                            $img->drawImage($city_price_bg);
+
+                            // Добавляем цену
+                            $city_cost = new ImagickDraw();
+                            $city_cost->setFillColor(new ImagickPixel($theme->date_color));
+                            $city_cost->setFont(storage_path('app/public/fonts/Rubik-SemiBold.ttf'));
+                            $city_cost->setFontSize(16);
+                            $city_cost->setGravity(Imagick::GRAVITY_CENTER);
+                            $img->annotateImage($city_cost, 0, 120 + ($key * 140), 0, 'от ' . number_format($city->cost, 0, '', ' ') . ' ₸');
+                        }
+                    }
+
+                }
+                elseif ($this->product->theme()->first()?->template === 2) {
+                    // Добавляем фон города отправления
+                    $city_name_bg = new ImagickDraw();
+                    $city_name_bg->setStrokeOpacity(0);
+                    $city_name_bg->setFillColor(new ImagickPixel($theme->departure_background));
+                    $city_name_bg->roundRectangle(150, 240, 390, 270, 15, 15);
+                    $img->drawImage($city_name_bg);
+
+                    // Добавляем название города отправления
+                    $city_name = new ImagickDraw();
+                    $city_name->setFillColor(new ImagickPixel($theme->departure_color));
+                    $city_name->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                    $city_name->setFontSize(20);
+                    $city_name->setGravity(Imagick::GRAVITY_CENTER);
+                    $img->annotateImage($city_name, 0, -224, 0, 'Вылет из ' . $this->product->cities()->first()?->{'name_'.$lang});
+
+                    // Добавляем цены
+                    if ($this->product->cities()) {
+                        foreach ($this->product->cities()->get() as $key => $city) {
+                            // Добавляем дату
+                            $city_date = new ImagickDraw();
+                            $city_date->setFillColor(new ImagickPixel($theme->date_color));
+                            $city_date->setFont(storage_path('app/public/fonts/Rubik-SemiBold.ttf'));
+                            $city_date->setFontSize(16);
+                            $city_date->setGravity(Imagick::GRAVITY_CENTER);
+                            $city_date_x = $key ? 140 : -140;
+                            $img->annotateImage($city_date, $city_date_x, 230, 0, Carbon::parse($city->date)->format('d.m') . ' на ' . $city->night_count . ' ночей');
+
+                            // Добавляем фон цены
+                            $city_cost_bg = new ImagickDraw();
+                            $city_cost_bg->setStrokeOpacity(0);
+                            $city_cost_bg->setFillColor(new ImagickPixel($theme->date_background));
+                            $city_cost_bg_x1 = $key ? 50 : 330;
+                            $city_cost_bg_x2 = $key ? 210 : 490;
+                            $city_cost_bg->roundRectangle($city_cost_bg_x1, 730, $city_cost_bg_x2, 760, 6, 6);
+                            $img->drawImage($city_cost_bg);
+
+                            // Добавляем цену
+                            $city_cost = new ImagickDraw();
+                            $city_cost->setFillColor(new ImagickPixel($theme->date_color));
+                            $city_cost->setFont(storage_path('app/public/fonts/Rubik-SemiBold.ttf'));
+                            $city_cost->setFontSize(16);
+                            $city_cost->setGravity(Imagick::GRAVITY_CENTER);
+                            $city_cost_x = $key ? -140 : 140;
+                            $img->annotateImage($city_cost, $city_cost_x, 265, 0, 'от ' . number_format($city->cost, 0, '', ' ') . ' ₸');
+                        }
+                    }
+                }
+                Storage::put("public/posts/image/{$this->product->id}/{$this->attachment->id}/post_{$lang}.png", $img);
+            }
+        }
+
+        private function explodeString(string $string = null):?array
+        {
+            if ($string) {
+                $first_row = '';
+                $first_row_full = false;
+                $last_row = '';
+
+                $arr = explode(' ', $string);
+                foreach ($arr as $word) {
+                    if (!$first_row_full && mb_strlen($first_row) + mb_strlen($word) + 1 < 40) {
+                        $first_row .= $word . ' ';
+                    } else {
+                        $first_row_full = true;
+                    }
+                    if ($first_row_full && mb_strlen($last_row) + mb_strlen($word) + 1 < 40) {
+                        $last_row .= $word . ' ';
+                    }
+                }
+
+                return [$first_row, $last_row];
+            }
+
+            return null;
+        }
+	}

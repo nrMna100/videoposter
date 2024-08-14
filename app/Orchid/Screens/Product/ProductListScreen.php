@@ -4,6 +4,7 @@ namespace App\Orchid\Screens\Product;
 
 use App\Models\Country;
 use App\Models\Product;
+use App\Models\Theme;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
@@ -18,6 +19,7 @@ use Orchid\Screen\Screen;
 use Orchid\Screen\TD;
 use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
+use ReflectionException;
 
 class ProductListScreen extends Screen
 {
@@ -63,6 +65,7 @@ class ProductListScreen extends Screen
      * The screen's layout elements.
      *
      * @return Layout[]|string[]
+     * @throws ReflectionException
      */
     public function layout(): iterable
     {
@@ -79,6 +82,9 @@ class ProductListScreen extends Screen
                         ->title('Город (KZ)'),
                     Input::make('product.city_ru')
                         ->title('Город (RU)'),
+                    Select::make('product.theme_id')
+                        ->fromModel(Theme::class, 'name', 'id')
+                        ->title('Тема'),
                 ]))
                 ->async('asyncGetProduct')
                 ->title('Добавление тура')
@@ -137,7 +143,8 @@ class ProductListScreen extends Screen
                     'country_id' => $product->country_id,
                     'description' => $product->description,
                     'city_kz' => $product->city_kz,
-                    'city_ru' => $product->city_ru
+                    'city_ru' => $product->city_ru,
+                    'theme_id' => $product->theme_id,
                 ]
             ];
         }

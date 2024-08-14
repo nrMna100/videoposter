@@ -13,6 +13,7 @@ class ProductCity extends Model
     use AsSource, Attachable, Filterable, Sortable;
 
     protected $fillable = [
+        'product_id',
         'name_ru',
         'name_kz',
         'night_count',

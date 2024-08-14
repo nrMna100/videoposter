@@ -2,20 +2,29 @@
 
 namespace App\Orchid\Screens\Product;
 
+use App\Helpers\ImagickHelper;
+use App\Helpers\PostHelper;
+use App\Helpers\TelegramHelper;
 use App\Models\Country;
 use App\Models\Product;
 use App\Models\ProductCity;
+use App\Models\Theme;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
+use Orchid\Screen\Components\Cells\Currency;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Fields\TextArea;
+use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Screen;
-use Orchid\Screen\Sight;
+use Orchid\Screen\TD;
 use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
+use ReflectionException;
 
 class ProductEditScreen extends Screen
 {
@@ -28,9 +37,22 @@ class ProductEditScreen extends Screen
      */
     public function query(Product $product): iterable
     {
+        $product->load('attachment');
+        $image_posts = new Collection();
+        foreach ($product->attachment()->where('group', 'images')->get() as $a) {
+            foreach(Storage::files("public/posts/image/{$product->id}/{$a->id}") as $image) {
+                $url = str_replace('public/', '', $image);
+                $image_posts[] = (object)[
+                    'url' => "/storage/{$url}"
+                ];
+            }
+        }
+
         return [
             'product' => $product,
-            'cities' => ProductCity::sorted()->get()
+            'cities' => $product->cities()->get(),
+            'images' => $product->attachment()->where('group', 'images')->get(),
+            'image_posts' => $image_posts,
         ];
     }
 
@@ -52,13 +74,16 @@ class ProductEditScreen extends Screen
     public function commandBar(): iterable
     {
         return [
+            ModalToggle::make('Добавить город')
+                ->icon('file-plus')
+                ->method('addOrEditProductCity')
+                ->modal('addOrEditProductCityModal'),
+            Button::make('Сгенерировать посты')
+                ->icon('file-image')
+                ->method('generatePosts'),
             Button::make('Сохранить')
                 ->icon('save')
                 ->method('saveProduct'),
-            ModalToggle::make('Добавить город')
-                ->icon('plus-square')
-                ->method('addOrEditProductCity')
-                ->modal('addOrEditProductCityModal')
         ];
     }
 
@@ -66,6 +91,7 @@ class ProductEditScreen extends Screen
      * The screen's layout elements.
      *
      * @return Layout[]|string[]
+     * @throws ReflectionException
      */
     public function layout(): iterable
     {
@@ -106,14 +132,29 @@ class ProductEditScreen extends Screen
                         ->title('Город (KZ)'),
                     Input::make('product.city_ru')
                         ->title('Город (RU)'),
+                    Select::make('product.theme_id')
+                        ->fromModel(Theme::class, 'name', 'id')
+                        ->title('Тема'),
                 ]),
                 Layout::accordion([
-                    'Города отправления' => Layout::sortable('cities', [
-                        Sight::make('name_ru'),
-                        Sight::make('night_count'),
-                        Sight::make('date'),
-                        Sight::make('cost'),
+                    'Фото посты' => Layout::view('product.post.images'),
+                    'Города отправления' => Layout::table('cities', [
+                        TD::make('name_ru', 'Название'),
+                        TD::make('night_count', 'Количество ночей'),
+                        TD::make('date', 'Дата'),
+                        TD::make('cost', 'Стоимость')->usingComponent(Currency::class, decimals: 0, thousands_separator: ' ', after: '₸'),
                     ]),
+                    'Фотографии' => Layout::rows([
+                        Upload::make('images')
+                            ->acceptedFiles('image/*')
+                            ->groups('images')
+                    ]),
+                    'Видео' => Layout::rows([
+                        Upload::make('videos')
+                            ->acceptedFiles('video/*')
+                            ->groups('videos')
+                    ]),
+
                 ]),
             ])->ratio('40/60')
         ];
@@ -138,10 +179,11 @@ class ProductEditScreen extends Screen
         return [];
     }
 
-    public function addOrEditProductCity(Request $request):void
+    public function addOrEditProductCity(Product $product, Request $request):void
     {
         $city = $request->has('id') ? ProductCity::find($request->get('id')) : new ProductCity();
         $data = $request->get('city');
+        $data['product_id'] = $product->id;
 
         $city->fill($data)->save();
 
@@ -165,6 +207,32 @@ class ProductEditScreen extends Screen
     {
         $data = $request->get('product');
         $product->fill($data)->save();
+
+        $product->attachment()->syncWithoutDetaching(
+            $request->input('images', [])
+        );
+
+        $product->attachment()->syncWithoutDetaching(
+            $request->input('videos', [])
+        );
+
         Alert::success('Тур успешно обновлён');
+    }
+
+    public function generatePosts(Product $product):void
+    {
+        $product->load('attachment');
+        $first_attachment = $product->attachment()->where('group', 'images')->first();
+
+        $imagick_helper = new ImagickHelper($product, $first_attachment);
+        $imagick_helper->createPost('image');
+
+        Alert::success('Посты успешно сгенерированы');
+    }
+
+    public function sendImagePost(string $url):void
+    {
+        $tg_helper = new TelegramHelper();
+        $tg_helper->sendPhoto($url);
     }
 }
