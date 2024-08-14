@@ -14,6 +14,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Actions\DropDown;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Components\Cells\Currency;
 use Orchid\Screen\Fields\Input;
@@ -148,13 +149,31 @@ class ProductEditScreen extends Screen
                         ->title('Тема'),
                 ]),
                 Layout::accordion([
-                    'Фото посты' => Layout::view('product.post.images'),
-                    'Видео посты' => Layout::view('product.post.videos'),
                     'Города отправления' => Layout::table('cities', [
                         TD::make('name_ru', 'Название'),
                         TD::make('night_count', 'Количество ночей'),
                         TD::make('date', 'Дата'),
                         TD::make('cost', 'Стоимость')->usingComponent(Currency::class, decimals: 0, thousands_separator: ' ', after: '₸'),
+                        TD::make('id', 'Действия')->render(function ($city) {
+                            return DropDown::make('')
+                                ->icon('three-dots-vertical')
+                                ->list([
+                                    ModalToggle::make('Редактировать')
+                                        ->asyncParameters([
+                                            'id' => $city->id
+                                        ])
+                                        ->icon('pencil')
+                                        ->method('addOrEditProductCity')
+                                        ->modal('addOrEditProductCityModal')
+                                        ->modalTitle('Редактирование города'),
+                                        Button::make('Удалить')
+                                            ->icon('trash3')
+                                            ->method('deleteProductCity')
+                                            ->parameters([
+                                                'id' => $city->id
+                                            ])
+                                ]);
+                        })->alignRight()
                     ]),
                     'Фотографии' => Layout::rows([
                         Upload::make('images')
@@ -166,7 +185,8 @@ class ProductEditScreen extends Screen
                             ->acceptedFiles('video/*')
                             ->groups('videos')
                     ]),
-
+                    'Фото посты' => Layout::view('product.post.images'),
+                    'Видео посты' => Layout::view('product.post.videos'),
                 ]),
             ])->ratio('40/60')
         ];

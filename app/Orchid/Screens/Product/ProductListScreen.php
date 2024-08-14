@@ -94,8 +94,26 @@ class ProductListScreen extends Screen
                     ->render(function ($product) {
                         return $product->country()->first()?->name_ru;
                     }),
-                TD::make('city_kz', 'Город (KZ)'),
-                TD::make('city_ru', 'Город (RU)'),
+                TD::make('city_kz', 'Город (KZ)')
+                    ->render(function ($product) {
+                        return ModalToggle::make($product->city_kz)
+                                    ->asyncParameters([
+                                        'id' => $product->id
+                                    ])
+                                    ->method('addOrEditProduct')
+                                    ->modal('addOrEditProductModal')
+                                    ->modalTitle('Редактирование тура');
+                    }),
+                TD::make('city_ru', 'Город (RU)')
+                    ->render(function ($product) {
+                        return ModalToggle::make($product->city_ru)
+                                    ->asyncParameters([
+                                        'id' => $product->id
+                                    ])
+                                    ->method('addOrEditProduct')
+                                    ->modal('addOrEditProductModal')
+                                    ->modalTitle('Редактирование тура');
+                    }),
                 TD::make('id', 'Действия')
                     ->render(function ($product) {
                         return DropDown::make('')
