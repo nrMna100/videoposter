@@ -180,12 +180,12 @@
                 }
 
                 $image_postfix = $type === 'image' ? '_'.Carbon::now()->timestamp : null;
-                $image_path = "public/posts/{$type}/{$this->product->id}/{$this->attachment->id}/post_{$lang}{$image_postfix}.png";
-                Storage::put($image_path, $img, 'public');
+                $image_path = "posts/{$type}/{$this->product->id}/{$this->attachment->id}/post_{$lang}{$image_postfix}.png";
+                Storage::put($image_path, $img);
 
                 if ($type === 'video') {
-                    $video_path = "/public/{$this->attachment->path}{$this->attachment->name}.{$this->attachment->extension}";
-                    $directory = "/public/posts/{$type}/{$this->product->id}/{$this->attachment->id}/";
+                    $video_path = "/{$this->attachment->path}{$this->attachment->name}.{$this->attachment->extension}";
+                    $directory = "/posts/{$type}/{$this->product->id}/{$this->attachment->id}/";
                     $ffmpeg_helper = new FfmpegHelper();
                     $ffmpeg_helper->createPost($video_path, '/'.$image_path, $directory, $lang);
                 }
