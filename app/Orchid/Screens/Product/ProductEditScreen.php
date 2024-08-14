@@ -251,4 +251,10 @@ class ProductEditScreen extends Screen
         $tg_helper = new TelegramHelper();
         $tg_helper->sendPhoto($url);
     }
+
+    public function sendVideoPost(string $url):void
+    {
+        $tg_helper = new TelegramHelper();
+        $tg_helper->sendVideo($url);
+    }
 }
