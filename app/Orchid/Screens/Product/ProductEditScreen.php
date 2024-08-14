@@ -38,11 +38,20 @@ class ProductEditScreen extends Screen
     public function query(Product $product): iterable
     {
         $product->load('attachment');
-        $image_posts = new Collection();
+        $image_posts = [];
+        $video_posts = [];
         foreach ($product->attachment()->where('group', 'images')->get() as $a) {
             foreach(Storage::files("public/posts/image/{$product->id}/{$a->id}") as $image) {
                 $url = str_replace('public/', '', $image);
                 $image_posts[] = (object)[
+                    'url' => "/storage/{$url}"
+                ];
+            }
+        }
+        foreach ($product->attachment()->where('group', 'videos')->get() as $a) {
+            foreach(Storage::files("public/posts/video/{$product->id}/{$a->id}") as $video) {
+                $url = str_replace('public/', '', $video);
+                $video_posts[] = (object)[
                     'url' => "/storage/{$url}"
                 ];
             }
@@ -52,7 +61,9 @@ class ProductEditScreen extends Screen
             'product' => $product,
             'cities' => $product->cities()->get(),
             'images' => $product->attachment()->where('group', 'images')->get(),
+            'videos' => $product->attachment()->where('group', 'videos')->get(),
             'image_posts' => $image_posts,
+            'video_posts' => $video_posts,
         ];
     }
 
@@ -138,6 +149,7 @@ class ProductEditScreen extends Screen
                 ]),
                 Layout::accordion([
                     'Фото посты' => Layout::view('product.post.images'),
+                    'Видео посты' => Layout::view('product.post.videos'),
                     'Города отправления' => Layout::table('cities', [
                         TD::make('name_ru', 'Название'),
                         TD::make('night_count', 'Количество ночей'),
@@ -222,10 +234,14 @@ class ProductEditScreen extends Screen
     public function generatePosts(Product $product):void
     {
         $product->load('attachment');
-        $first_attachment = $product->attachment()->where('group', 'images')->first();
-
-        $imagick_helper = new ImagickHelper($product, $first_attachment);
-        $imagick_helper->createPost('image');
+        foreach ($product->attachment()->where('group', 'images')->get() as $a) {
+            $imagick_helper = new ImagickHelper($product, $a);
+            $imagick_helper->createPost('image');
+        }
+        foreach ($product->attachment()->where('group', 'videos')->get() as $a) {
+            $imagick_helper = new ImagickHelper($product, $a);
+            $imagick_helper->createPost('video');
+        }
 
         Alert::success('Посты успешно сгенерированы');
     }

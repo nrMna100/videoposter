@@ -29,8 +29,11 @@
          * @return void
          * @throws ImagickException
          */
-        public function createPost(string $type)
+        public function createPost(string $type):void
         {
+            $files =   Storage::allFiles("public/posts/{$type}/{$this->product->id}/{$this->attachment->id}/");
+            Storage::delete($files);
+
             foreach (['kz', 'ru'] as $lang) {
                 // Создаём сцену
                 $img = new Imagick();
@@ -175,7 +178,9 @@
                         }
                     }
                 }
-                Storage::put("public/posts/image/{$this->product->id}/{$this->attachment->id}/post_{$lang}.png", $img);
+
+                $image_postfix = Carbon::now()->timestamp;
+                Storage::put("public/posts/{$type}/{$this->product->id}/{$this->attachment->id}/post_{$lang}_{$image_postfix}.png", $img);
             }
         }
 
