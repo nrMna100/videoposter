@@ -3,7 +3,7 @@
         <div class="bg-white rounded shadow-sm p-4 py-4 d-flex flex-column gap-3">
             <div class="row">
                 @foreach($image_posts as $post)
-                    @php($post_url_prefix = env('APP_ENV') === 'local' ? 'http://localhost:8000' : 'https://videoposter.dk.agency')
+                    @php($post_url_prefix = app()->env === 'local' ? 'http://localhost:8000' : 'https://videoposter.dk.agency')
                     <div class="col-xl-2 col-md-4 col-12">
                         <a href="{{$post_url_prefix}}{{$post->url}}" data-fancybox>
                             <img src="{{$post_url_prefix}}{{$post->url}}" class="img-fluid" alt="">
