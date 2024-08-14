@@ -84,11 +84,10 @@
                 foreach ($this->channels as $channel) {
                     if ($photo) {
                         $payload = [
-                            'chat_id'                   => $channel,
-                            'photo'                     => $photo,
-                            'caption'                   => $caption,
-                            'disable_web_page_preview'  => true,
+                            'chat_id' => $channel,
+                            'photo'   => $photo
                         ];
+                        if ($caption) $payload['caption'] = $caption;
                         if ($url) {
                             $payload['reply_markup'] = [
                                 'inline_keyboard' => [
