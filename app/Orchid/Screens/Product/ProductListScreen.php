@@ -96,23 +96,13 @@ class ProductListScreen extends Screen
                     }),
                 TD::make('city_kz', 'Город (KZ)')
                     ->render(function ($product) {
-                        return ModalToggle::make($product->city_kz)
-                                    ->asyncParameters([
-                                        'id' => $product->id
-                                    ])
-                                    ->method('addOrEditProduct')
-                                    ->modal('addOrEditProductModal')
-                                    ->modalTitle('Редактирование тура');
+                        return Link::make($product->city_kz)
+                            ->route('platform.product.edit', $product->id);
                     }),
                 TD::make('city_ru', 'Город (RU)')
                     ->render(function ($product) {
-                        return ModalToggle::make($product->city_ru)
-                                    ->asyncParameters([
-                                        'id' => $product->id
-                                    ])
-                                    ->method('addOrEditProduct')
-                                    ->modal('addOrEditProductModal')
-                                    ->modalTitle('Редактирование тура');
+                               Link::make($product->city_ru)
+                                   ->route('platform.product.edit', $product->id);
                     }),
                 TD::make('id', 'Действия')
                     ->render(function ($product) {
