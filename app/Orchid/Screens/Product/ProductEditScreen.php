@@ -42,18 +42,16 @@ class ProductEditScreen extends Screen
         $image_posts = [];
         $video_posts = [];
         foreach ($product->attachment()->where('group', 'images')->get() as $a) {
-            foreach(Storage::files("public/posts/image/{$product->id}/{$a->id}") as $image) {
-                $url = str_replace('public/', '', $image);
+            foreach(Storage::files("posts/image/{$product->id}/{$a->id}") as $image) {
                 $image_posts[] = (object)[
-                    'url' => "/storage/{$url}"
+                    'url' => "/storage/{$image}"
                 ];
             }
         }
         foreach ($product->attachment()->where('group', 'videos')->get() as $a) {
-            foreach(Storage::files("public/posts/video/{$product->id}/{$a->id}") as $video) {
-                $url = str_replace('public/', '', $video);
+            foreach(Storage::files("posts/video/{$product->id}/{$a->id}") as $video) {
                 $video_posts[] = (object)[
-                    'url' => "/storage/{$url}"
+                    'url' => "/storage/{$video}"
                 ];
             }
         }
