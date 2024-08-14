@@ -180,7 +180,7 @@
                 }
 
                 $image_postfix = $type === 'image' ? '_'.Carbon::now()->timestamp : null;
-                $image_path = "posts/{$type}/{$this->product->id}/{$this->attachment->id}/post_{$lang}{$image_postfix}.png";
+                $image_path = "public/posts/{$type}/{$this->product->id}/{$this->attachment->id}/post_{$lang}{$image_postfix}.png";
                 Storage::put($image_path, $img);
 
                 if ($type === 'video') {
