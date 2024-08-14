@@ -3,9 +3,10 @@
         <div class="bg-white rounded shadow-sm p-4 py-4 d-flex flex-column gap-3">
             <div class="row">
                 @foreach($image_posts as $post)
+                    @php($post_url_prefix = env('APP_ENV') === 'local' ? 'http://localhost:8000' : 'https://videoposter.dk.agency')
                     <div class="col-xl-2 col-md-4 col-12">
-                        <a href="http://localhost:8000{{$post->url}}" data-fancybox>
-                            <img src="http://localhost:8000{{$post->url}}" class="img-fluid" alt="">
+                        <a href="{{$post_url_prefix}}{{$post->url}}" data-fancybox>
+                            <img src="{{$post_url_prefix}}{{$post->url}}" class="img-fluid" alt="">
                         </a>
                         <div class="nav command-bar justify-content-center d-flex align-items-center gap-2 flex-wrap-reverse flex-sm-nowrap">
                             <div class="form-group mb-0 mt-2">
