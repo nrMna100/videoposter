@@ -75,9 +75,12 @@ class ProductListScreen extends Screen
                     Select::make('product.country_id')
                         ->fromModel(Country::class, 'name_ru', 'id')
                         ->title('Страна'),
-                    TextArea::make('product.description')
+                    TextArea::make('product.description_kz')
                         ->rows(5)
-                        ->title('Описание'),
+                        ->title('Описание (KZ)'),
+                    TextArea::make('product.description_ru')
+                        ->rows(5)
+                        ->title('Описание (RU)'),
                     Input::make('product.city_kz')
                         ->title('Город (KZ)'),
                     Input::make('product.city_ru')
@@ -101,7 +104,7 @@ class ProductListScreen extends Screen
                     }),
                 TD::make('city_ru', 'Город (RU)')
                     ->render(function ($product) {
-                               Link::make($product->city_ru)
+                        return Link::make($product->city_ru)
                                    ->route('platform.product.edit', $product->id);
                     }),
                 TD::make('id', 'Действия')
@@ -149,7 +152,8 @@ class ProductListScreen extends Screen
             return [
                 'product' => [
                     'country_id' => $product->country_id,
-                    'description' => $product->description,
+                    'description_kz' => $product->description_kz,
+                    'description_ru' => $product->description_ru,
                     'city_kz' => $product->city_kz,
                     'city_ru' => $product->city_ru,
                     'theme_id' => $product->theme_id,

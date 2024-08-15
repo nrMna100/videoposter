@@ -17,7 +17,8 @@ class Product extends Model
     protected $fillable = [
         'country_id',
         'theme_id',
-        'description',
+        'description_kz',
+        'description_ru',
         'city_ru',
         'city_kz',
     ];

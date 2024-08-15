@@ -31,7 +31,7 @@
          */
         public function createPost(string $type):void
         {
-            $files =   Storage::allFiles("public/posts/{$type}/{$this->product->id}/{$this->attachment->id}/");
+            $files = Storage::allFiles("posts/{$type}/{$this->product->id}/{$this->attachment->id}/");
             Storage::delete($files);
 
             foreach (['kz', 'ru'] as $lang) {
@@ -61,15 +61,13 @@
 
                 if ($this->product->theme()->first()?->template === 1) {
                     // Добавляем подпись
-                    if ($this->product->description) {
-                        foreach ($this->explodeString($this->product->description) as $key => $row) {
-                            $description = new ImagickDraw();
-                            $description->setFillColor(new ImagickPixel($theme->description_color));
-                            $description->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
-                            $description->setFontSize(16);
-                            $description->setGravity(Imagick::GRAVITY_CENTER);
-                            $img->annotateImage($description, 0, -230 + ($key * 30), 0, $row);
-                        }
+                    if ($this->product->{'description_'.$lang}) {
+                        $description = new ImagickDraw();
+                        $description->setFillColor(new ImagickPixel($theme->description_color));
+                        $description->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                        $description->setFontSize(16);
+                        $description->setGravity(Imagick::GRAVITY_CENTER);
+                        $img->annotateImage($description, 0, -230 , 0, $this->product->{'description_'.$lang});
                     }
 
                     // Добавляем города
@@ -177,10 +175,20 @@
                             $img->annotateImage($city_cost, $city_cost_x, 265, 0, 'от ' . number_format($city->cost, 0, '', ' ') . ' ₸');
                         }
                     }
+
+                    // Добавляем подпись
+                    if ($this->product->{'description_'.$lang}) {
+                        $description = new ImagickDraw();
+                        $description->setFillColor(new ImagickPixel($theme->description_color));
+                        $description->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                        $description->setFontSize(16);
+                        $description->setGravity(Imagick::GRAVITY_CENTER);
+                        $img->annotateImage($description, 0, 340, 0, $this->product->{'description_'.$lang});
+                    }
                 }
 
                 $image_postfix = $type === 'image' ? '_'.Carbon::now()->timestamp : null;
-                $image_path = "public/posts/{$type}/{$this->product->id}/{$this->attachment->id}/post_{$lang}{$image_postfix}.png";
+                $image_path = "posts/{$type}/{$this->product->id}/{$this->attachment->id}/post_{$lang}{$image_postfix}.png";
                 Storage::put($image_path, $img);
 
                 if ($type === 'video') {
@@ -190,30 +198,5 @@
                     $ffmpeg_helper->createPost($video_path, '/'.$image_path, $directory, $lang);
                 }
             }
-        }
-
-        private function explodeString(string $string = null):?array
-        {
-            if ($string) {
-                $first_row = '';
-                $first_row_full = false;
-                $last_row = '';
-
-                $arr = explode(' ', $string);
-                foreach ($arr as $word) {
-                    if (!$first_row_full && mb_strlen($first_row) + mb_strlen($word) + 1 < 40) {
-                        $first_row .= $word . ' ';
-                    } else {
-                        $first_row_full = true;
-                    }
-                    if ($first_row_full && mb_strlen($last_row) + mb_strlen($word) + 1 < 40) {
-                        $last_row .= $word . ' ';
-                    }
-                }
-
-                return [$first_row, $last_row];
-            }
-
-            return null;
         }
 	}

@@ -135,8 +135,11 @@ class ProductEditScreen extends Screen
                     Select::make('product.country_id')
                         ->fromModel(Country::class, 'name_ru', 'id')
                         ->title('Страна'),
-                    TextArea::make('product.description')
-                        ->title('Описание')
+                    TextArea::make('product.description_kz')
+                        ->title('Описание (KZ)')
+                        ->rows(5),
+                    TextArea::make('product.description_ru')
+                        ->title('Описание (RU)')
                         ->rows(5),
                     Input::make('product.city_kz')
                         ->title('Город (KZ)'),
