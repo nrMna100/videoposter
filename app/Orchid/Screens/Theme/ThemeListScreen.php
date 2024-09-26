@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\DropDown;
-use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Components\Cells\Boolean;
 use Orchid\Screen\Components\Cells\DateTimeSplit;
@@ -91,24 +90,48 @@ class ThemeListScreen extends Screen
                     Input::make('theme.departure_background')
                         ->type('color')
                         ->title('Цвет фона отправления'),
+                    Input::make('theme.departure_background_transparency')
+                        ->type('range')
+                        ->min(0)
+                        ->max(100)
+                        ->step(10)
+                        ->title('Прозрачность фона отправления'),
                     Input::make('theme.departure_color')
                         ->type('color')
                         ->title('Цвет текста отправления'),
                     Input::make('theme.destination_background')
                         ->type('color')
                         ->title('Цвет фона прибытия'),
+                    Input::make('theme.destination_background_transparency')
+                        ->type('range')
+                        ->min(0)
+                        ->max(100)
+                        ->step(10)
+                        ->title('Прозрачность фона прибытия'),
                     Input::make('theme.destination_color')
                         ->type('color')
                         ->title('Цвет текста прибытия'),
                     Input::make('theme.date_background')
                         ->type('color')
                         ->title('Цвет фона даты'),
+                    Input::make('theme.date_background_transparency')
+                        ->type('range')
+                        ->min(0)
+                        ->max(100)
+                        ->step(10)
+                        ->title('Прозрачность фона даты'),
                     Input::make('theme.date_color')
                         ->type('color')
                         ->title('Цвет текста даты'),
                     Input::make('theme.price_background')
                         ->type('color')
                         ->title('Цвет фона цены'),
+                    Input::make('theme.price_background_transparency')
+                        ->type('range')
+                        ->min(0)
+                        ->max(100)
+                        ->step(10)
+                        ->title('Прозрачность фона цены'),
                     Input::make('theme.price_color')
                         ->type('color')
                         ->title('Цвет текста цены'),
@@ -207,7 +230,11 @@ class ThemeListScreen extends Screen
                     'date_color' => $theme->date_color,
                     'price_background' => $theme->price_background,
                     'price_color' => $theme->price_color,
-                    'background_type' => $theme->background_type
+                    'background_type' => $theme->background_type,
+                    'departure_background_transparency' => $theme->departure_background_transparency,
+                    'destination_background_transparency' => $theme->destination_background_transparency,
+                    'date_background_transparency' => $theme->date_background_transparency,
+                    'price_background_transparency' => $theme->price_background_transparency,
                 ]
             ];
         }

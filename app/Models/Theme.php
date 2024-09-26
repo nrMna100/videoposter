@@ -26,6 +26,10 @@ class Theme extends Model
         'price_background',
         'price_color',
         'background_type',
+        'departure_background_transparency',
+        'destination_background_transparency',
+        'date_background_transparency',
+        'price_background_transparency',
     ];
 
     protected $casts = [

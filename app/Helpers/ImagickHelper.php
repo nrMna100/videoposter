@@ -81,9 +81,13 @@
                             $img->drawImage($city_bg);
 
                             // Добавляем фон названия города
+                            $departure_background = $theme->departure_background_transparency != 100
+                                ? $theme->departure_background . $theme->departure_background_transparency
+                                : $theme->departure_background;
+
                             $city_name_bg = new ImagickDraw();
                             $city_name_bg->setStrokeOpacity(0);
-                            $city_name_bg->setFillColor(new ImagickPixel($theme->departure_background));
+                            $city_name_bg->setFillColor(new ImagickPixel($departure_background));
                             $city_name_bg->roundRectangle(150, 510 + ($key * 140), 390, 540 + ($key * 140), 6, 6);;
                             $img->drawImage($city_name_bg);
 
@@ -96,9 +100,13 @@
                             $img->annotateImage($city_name, 0, 46 + ($key * 140), 0, 'Вылет из ' . $city->{'name_'.$lang});
 
                             // Добавляем фон даты
+                            $date_background = $theme->date_background_transparency != 100
+                                ? $theme->date_background . $theme->date_background_transparency
+                                : $theme->date_background;
+
                             $city_date_bg = new ImagickDraw();
                             $city_date_bg->setStrokeOpacity(0);
-                            $city_date_bg->setFillColor(new ImagickPixel($theme->date_background));
+                            $city_date_bg->setFillColor(new ImagickPixel($date_background));
                             $city_date_bg->roundRectangle(150, 550 + ($key * 140), 390, 580 + ($key * 140), 6, 6);;
                             $img->drawImage($city_date_bg);
 
@@ -111,9 +119,13 @@
                             $img->annotateImage($city_date, 0, 86 + ($key * 140), 0, Carbon::parse($city->date)->format('d.m') . ' на ' . $city->night_count . ' ночей');
 
                             // Добавляем фон цены
+                            $price_background = $theme->price_background_transparency != 100
+                                ? $theme->price_background . $theme->price_background_transparency
+                                : $theme->price_background;
+
                             $city_price_bg = new ImagickDraw();
                             $city_price_bg->setStrokeOpacity(0);
-                            $city_price_bg->setFillColor(new ImagickPixel($theme->date_background));
+                            $city_price_bg->setFillColor(new ImagickPixel($price_background));
                             $city_price_bg->roundRectangle(150, 584 + ($key * 140), 390, 614 + ($key * 140), 6, 6);;
                             $img->drawImage($city_price_bg);
 
@@ -130,9 +142,13 @@
                 }
                 elseif ($this->product->theme()->first()?->template === 2) {
                     // Добавляем фон города отправления
+                    $departure_background = $theme->departure_background_transparency != 100
+                        ? $theme->departure_background . $theme->departure_background_transparency
+                        : $theme->departure_background;
+
                     $city_name_bg = new ImagickDraw();
                     $city_name_bg->setStrokeOpacity(0);
-                    $city_name_bg->setFillColor(new ImagickPixel($theme->departure_background));
+                    $city_name_bg->setFillColor(new ImagickPixel($departure_background));
                     $city_name_bg->roundRectangle(150, 240, 390, 270, 15, 15);
                     $img->drawImage($city_name_bg);
 
@@ -157,9 +173,13 @@
                             $img->annotateImage($city_date, $city_date_x, 230, 0, Carbon::parse($city->date)->format('d.m') . ' на ' . $city->night_count . ' ночей');
 
                             // Добавляем фон цены
+                            $price_background = $theme->price_background_transparency != 100
+                                ? $theme->price_background . $theme->price_background_transparency
+                                : $theme->price_background;
+
                             $city_cost_bg = new ImagickDraw();
                             $city_cost_bg->setStrokeOpacity(0);
-                            $city_cost_bg->setFillColor(new ImagickPixel($theme->date_background));
+                            $city_cost_bg->setFillColor(new ImagickPixel($price_background));
                             $city_cost_bg_x1 = $key ? 50 : 330;
                             $city_cost_bg_x2 = $key ? 210 : 490;
                             $city_cost_bg->roundRectangle($city_cost_bg_x1, 730, $city_cost_bg_x2, 760, 6, 6);
