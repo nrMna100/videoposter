@@ -2,7 +2,8 @@
 
 	namespace App\Helpers;
 
-	use App\Models\Product;
+	use App\Models\Country;
+    use App\Models\Product;
     use Carbon\Carbon;
     use Illuminate\Support\Facades\Storage;
     use Imagick;
@@ -79,6 +80,20 @@
                             $city_bg->setFillColor(new ImagickPixel('#FFFFFF'));
                             $city_bg->roundRectangle(90, 500 + ($key * 140), 450, 618 + ($key * 140), 10, 10);;
                             $img->drawImage($city_bg);
+
+                            // Добавляем флаг страны
+                            $country= $this->product->country()->first();
+                            if ($country) {
+                                $country->load('attachment');
+
+                                if ($country->attachment()->first()) {
+                                    $flag = new Imagick(storage_path('app/public/' . $country->attachment()->first()->path . $country->attachment()->first()->name . '.' . $country->attachment()->first()->extension));
+                                    $flag->rotateImage('#00000000', -90);
+                                    $flag->scaleImage(40, 100, true);
+                                    $img->compositeImage($flag, Imagick::COMPOSITE_OVER, 101, $key === 0 ? 510 : 650);
+                                }
+                            }
+
 
                             // Добавляем фон названия города
                             $departure_background = $theme->departure_background_transparency != 100

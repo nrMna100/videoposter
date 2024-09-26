@@ -5,9 +5,12 @@ namespace App\Orchid\Screens\Country;
 use App\Models\Country;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
+use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Actions\DropDown;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Components\Cells\DateTimeSplit;
 use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Screen;
 use Orchid\Screen\TD;
 use Orchid\Support\Facades\Alert;
@@ -69,13 +72,47 @@ class CountryListScreen extends Screen
                         ->title('Название (KZ)'),
                     Input::make('country.name_ru')
                         ->title('Название (RU)'),
+                    Upload::make('flag')
+                        ->title('Флаг')
                 ]))
                 ->async('asyncGetCountry')
                 ->title('Добавление страны')
                 ->applyButton('Сохранить'),
             Layout::table('countries', [
+                TD::make('id', 'Флаг')
+                    ->render(function($country) {
+                        $country->load('attachment');
+
+                        if ($country->attachment()->first()) {
+                            return "<img src='{$country->attachment()->first()->url()}'  style='height: 20px' alt='{$country->name_ru}'>";
+                        }
+                        return 'Нет флага';
+                    })
+                    ->width(150),
                 TD::make('name_kz', 'Название (KZ)'),
                 TD::make('name_ru', 'Название (RU)'),
+                TD::make('id', 'Действия')
+                    ->render(function ($country) {
+                        return DropDown::make('')
+                            ->icon('three-dots-vertical')
+                            ->list([
+                                ModalToggle::make('Редактировать')
+                                    ->asyncParameters([
+                                        'id' => $country->id
+                                    ])
+                                    ->icon('pencil')
+                                    ->method('addOrEditCountry')
+                                    ->modal('addOrEditCountryModal')
+                                    ->modalTitle('Редактирование страны'),
+                                Button::make('Удалить')
+                                    ->icon('trash3')
+                                    ->method('deleteCountry')
+                                    ->parameters([
+                                        'id' => $country->id
+                                    ])
+                            ]);
+                    })
+                    ->alignRight(),
                 TD::make('created_at', 'Дата создания')
                     ->usingComponent(DateTimeSplit::class)
                     ->width(150)
@@ -92,12 +129,14 @@ class CountryListScreen extends Screen
     {
         if ($request->has('id')) {
             $country = Country::find($request->get('id'));
+            $country->load('attachment');
 
             return [
                 'country' => [
                     'name_kz' => $country->name_kz,
                     'name_ru' => $country->name_ru
-                ]
+                ],
+                'flag' => $country->attachment()->get()
             ];
         }
 
@@ -111,6 +150,10 @@ class CountryListScreen extends Screen
 
         $country->fill($data)->save();
 
+        $country->attachment()->syncWithoutDetaching(
+            $request->input('flag', [])
+        );
+
         if ($request->has('id')) {
             Alert::success('Товар успешно обновлён');
         }
@@ -122,7 +165,9 @@ class CountryListScreen extends Screen
     public function deleteCountry(Request $request):void
     {
         if ($request->has('id')) {
-            Country::find($request->get('id'))->delete();
+            $country = Country::find($request->get('id'));
+            $country->attachments->each->delete();
+            $country->delete();
             Alert::success('Страна успешно удалена');
         }
     }
