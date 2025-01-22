@@ -13,6 +13,7 @@ use App\Orchid\Screens\Examples\ExampleGridScreen;
 use App\Orchid\Screens\Examples\ExampleLayoutsScreen;
 use App\Orchid\Screens\Examples\ExampleScreen;
 use App\Orchid\Screens\Examples\ExampleTextEditorsScreen;
+    use App\Orchid\Screens\Media\MediaListScreen;
     use App\Orchid\Screens\NotificationChannel\NotificationChannelListScreen;
     use App\Orchid\Screens\PlatformScreen;
     use App\Orchid\Screens\Product\ProductEditScreen;
@@ -75,6 +76,13 @@ Route::screen('/notification/channels/list', NotificationChannelListScreen::clas
         ->parent('platform.index')
         ->push('Каналы уведомлений', route('platform.notification.channels')))
     ->name('platform.notification.channels');
+
+// Media list
+Route::screen('/media/list', MediaListScreen::class)
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('platform.index')
+        ->push('Медиафайлы', route('platform.media.list')))
+    ->name('platform.media.list');
 
 // Platform > Profile
 Route::screen('profile', UserProfileScreen::class)
