@@ -235,7 +235,7 @@ class MediaListScreen extends Screen
 
                 Media::create([
                     'name' => $file_name,
-                    'original_name' => $file->getClientOriginalName(),
+                    'original_name' => $file_name . '.' . $file->getClientOriginalExtension(),
                     'mime' => $file->getClientMimeType(),
                     'extension' => $file->getClientOriginalExtension(),
                     'size' => $file->getSize(),
