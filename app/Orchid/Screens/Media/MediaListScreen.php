@@ -231,7 +231,7 @@ class MediaListScreen extends Screen
         if ($request->file('media')) {
             foreach ($request->file('media') as $file) {
                 $file_name = Str::slug(explode('.'.$file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
-                Storage::putFileAs('media/', $file, $file_name . '.' . $file->extension());
+                Storage::putFileAs('media/', $file, $file_name . '.' . $file->getClientOriginalExtension());
 
                 Media::create([
                     'name' => $file_name,
