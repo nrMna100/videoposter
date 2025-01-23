@@ -48,7 +48,7 @@ class MediaListScreen extends Screen
      */
     public function name(): ?string
     {
-        return 'Медиабиблиотека';
+        return 'Медиафайлы';
     }
 
     /**
@@ -244,7 +244,7 @@ class MediaListScreen extends Screen
                 ]);
             }
 
-            Alert::success('Медиафайлы успешно загружены успешно загружены');
+            Alert::success('Медиафайлы успешно загружены');
         };
     }
 
