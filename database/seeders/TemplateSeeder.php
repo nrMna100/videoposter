@@ -15,9 +15,6 @@ class TemplateSeeder extends Seeder
     {
         Template::factory()
             ->count(10)
-            ->create()
-            ->each(function ($template) {
-                $template->posts()->saveMany(Post::factory()->count(5)->make());
-            });
+            ->create();
     }
 }

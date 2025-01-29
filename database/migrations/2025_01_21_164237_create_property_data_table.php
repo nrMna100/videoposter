@@ -16,7 +16,8 @@ return new class extends Migration
             $table->string('user_data')->nullable();
             $table->string('font_size')->nullable();
             $table->string('border_radius')->nullable();
-            $table->foreignId('property_id')->unique()->constrained()->onDelete('cascade');;
+            $table->foreignId('property_id')->nullable()->unique()->constrained()->onDelete('cascade');;
+            $table->foreignId('post_id')->nullable()->unique()->constrained()->onDelete('cascade');
             $table->timestamps();
         });
     }

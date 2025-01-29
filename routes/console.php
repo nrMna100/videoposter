@@ -15,7 +15,11 @@ use Illuminate\Support\Facades\Artisan;
 //})->purpose('Display an inspiring quote')->hourly();
 
 Artisan::command('post:show_template', function () {
-   $this->info(Post::first()->template->name);
+   $this->info(Post::first()->template);
+});
+
+Artisan::command('post:show_property_data', function () {
+   $this->info(Post::first()->property_data);
 });
 
 Artisan::command('template:show_posts', function () {
@@ -23,11 +27,11 @@ Artisan::command('template:show_posts', function () {
 });
 
 Artisan::command('template:show_properties', function () {
-    $this->info(Template::find(10)->properties);
+    $this->info(Template::first()->properties);
 });
 
 Artisan::command('property_type:show_properties', function () {
-    $this->info(PropertyType::find(6)->properties);
+    $this->info(PropertyType::first()->properties);
 });
 
 Artisan::command('property:show_template', function () {
@@ -47,7 +51,7 @@ Artisan::command('property:show_color', function () {
 });
 
 Artisan::command('property:show_data', function () {
-    $this->info(Property::find(6)->data);
+    $this->info(Property::first()->data);
 });
 
 Artisan::command('property_position:show_property', function () {
@@ -60,5 +64,9 @@ Artisan::command('property_color:show_property', function () {
 
 Artisan::command('property_data:show_property', function () {
     $this->info(PropertyData::first()->property);
+});
+
+Artisan::command('property_data:show_post', function () {
+    $this->info(PropertyData::first()->post);
 });
 

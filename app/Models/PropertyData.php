@@ -14,11 +14,17 @@ class PropertyData extends Model
         'user_data',
         'font_size',
         'border_radius',
-        'property_id'
+        'property_id',
+        'post_id'
     ];
 
     public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class);
+    }
+
+    public function post(): BelongsTo
+    {
+        return $this->belongsTo(Post::class);
     }
 }

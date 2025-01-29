@@ -55,6 +55,14 @@ class PlatformProvider extends OrchidServiceProvider
                 ->icon('image')
                 ->route('platform.media.list'),
 
+            Menu::make('Посты')
+                ->icon('airplane-fill')
+                ->route('platform.posts.list'),
+
+            Menu::make('Шаблоны')
+                ->icon('file-post')
+                ->route('platform.templates.list'),
+
             Menu::make('Каналы уведомлений')
                 ->icon('chat-left-dots')
                 ->route('platform.notification.channels')

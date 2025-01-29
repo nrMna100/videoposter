@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Orchid\Filters\Filterable;
 
 class Template extends Model
 {
-    use HasFactory;
+    use HasFactory, Filterable;
 
     protected $fillable = [
         'name',
@@ -17,6 +18,11 @@ class Template extends Model
     public function posts(): hasMany
     {
         return $this->hasMany(Post::class);
+    }
+
+    public function media(): hasMany
+    {
+        return $this->hasMany(Media::class);
     }
 
     public function properties(): hasMany

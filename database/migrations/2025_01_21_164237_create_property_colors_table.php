@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('bg_color')->nullable();
             $table->string('text_color')->nullable();
             $table->string('border_color')->nullable();
-            $table->foreignId('property_id')->unique()->constrained()->onDelete('cascade');;
+            $table->foreignId('property_id')->nullable()->unique()->constrained()->onDelete('cascade');;
             $table->timestamps();
         });
     }

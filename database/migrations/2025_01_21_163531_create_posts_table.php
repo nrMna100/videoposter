@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
-            $table->foreignId('template_id')->constrained()->onDelete('cascade');
+            $table->foreignId('template_id')->nullable()->constrained()->onDelete('cascade');
+            $table->boolean('is_new')->default(1);
             $table->timestamps();
         });
     }

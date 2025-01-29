@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Post;
 use App\Models\Property;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -22,6 +23,7 @@ class PropertyDataFactory extends Factory
             'font_size' => $this->faker->numberBetween(12, 24), // Random font size
             'border_radius' => $this->faker->numberBetween(0, 50), // Random border radius
             'property_id' => Property::factory(), // Create a new Property
+            'post_id' => Post::factory(), // Create a new Post
         ];
     }
 }

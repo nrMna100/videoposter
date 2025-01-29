@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Orchid\Screens\Post;
+
+use App\Models\Post;
+use App\Models\Template;
+use App\Orchid\Filters\PostFilter;
+use Illuminate\Http\Request;
+use App\Orchid\Layouts\PostSelection;
+use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Actions\Link;
+use Orchid\Screen\Actions\ModalToggle;
+use Orchid\Screen\Fields\Group;
+use Orchid\Screen\Fields\Relation;
+use Orchid\Screen\Screen;
+use Orchid\Screen\TD;
+use Orchid\Support\Facades\Alert;
+use Orchid\Support\Facades\Layout;
+
+class PostListScreen extends Screen
+{
+    /**
+     * Fetch data to be displayed on the screen.
+     *
+     * @return array
+     */
+    public function query(): iterable
+    {
+        return [
+            'created_posts' => Post::where('is_new', false)
+                ->filters([PostFilter::class])
+                ->defaultSort('updated_at', 'DESC')
+                ->paginate(20)
+        ];
+    }
+
+    /**
+     * The name of the screen displayed in the header.
+     *
+     * @return string|null
+     */
+    public function name(): ?string
+    {
+        return 'Список постов';
+    }
+
+    /**
+     * The screen's action buttons.
+     *
+     * @return \Orchid\Screen\Action[]
+     */
+    public function commandBar(): iterable
+    {
+        return [
+            ModalToggle::make('Добавить')
+                ->modal('modal')
+                ->icon('plus')
+                ->method('create'),
+        ];
+    }
+
+    /**
+     * The screen's layout elements.
+     *
+     * @return \Orchid\Screen\Layout[]|string[]
+     */
+    public function layout(): iterable
+    {
+        return [
+            Layout::modal('modal', [
+                Layout::rows([
+                    Relation::make('template')
+                        ->fromModel(Template::class, 'name')
+                        ->title('Выберите шаблон')
+                        ->required(),
+                ])
+            ])
+                ->title('Выбор шаблона для поста')
+                ->applyButton('Перейти на страницу создания')
+                ->withoutCloseButton(),
+            PostSelection::class,
+            Layout::table('created_posts', [
+                TD::make('name', 'Название')
+                    ->render(function ($post) {
+                        return Link::make($post->name)
+                            ->route('platform.post.edit', $post)
+                            ->style("user-select: auto");
+                    }),
+                TD::make('action', "Действие")
+                    ->align(TD::ALIGN_RIGHT)
+                    ->render(function ($post) {
+                        return Group::make([
+                            Button::make('Просмотреть')
+                                ->icon('eye-fill'),
+                            Button::make('Отправить')
+                                ->icon('telegram')
+                                ->confirm("Вы уверены, что хотите оправить пост «{$post->name}» в Telegram?")
+                                ->method('sendPostToTelegram', [
+                                    'id' => $post->id,
+                                ]),
+                            Button::make('Удалить')
+                                ->icon('trash')
+                                ->confirm("Вы уверены, что хотите удалить пост «{$post->name}»?")
+                                ->method('deleteRecord', [
+                                    'id' => $post->id,
+                                ]),
+                        ]);
+                    })
+                ->width(10)
+        ])];
+    }
+
+    public function create(Request $request)
+    {
+        return redirect()->route('platform.posts.create', ['template_id' => $request->input('template')]);
+    }
+
+    public function deleteRecord(int $id): void
+    {
+        $post = Post::find($id);
+        $post->delete();
+
+        Alert::success("Пост «{$post->name}» был успешно удален");
+    }
+}

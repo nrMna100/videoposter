@@ -2,26 +2,23 @@
 
 declare(strict_types=1);
 
-    use App\Models\Product;
-    use App\Orchid\Screens\Country\CountryListScreen;
-    use App\Orchid\Screens\Examples\ExampleActionsScreen;
-use App\Orchid\Screens\Examples\ExampleCardsScreen;
-use App\Orchid\Screens\Examples\ExampleChartsScreen;
-use App\Orchid\Screens\Examples\ExampleFieldsAdvancedScreen;
-use App\Orchid\Screens\Examples\ExampleFieldsScreen;
-use App\Orchid\Screens\Examples\ExampleGridScreen;
-use App\Orchid\Screens\Examples\ExampleLayoutsScreen;
-use App\Orchid\Screens\Examples\ExampleScreen;
-use App\Orchid\Screens\Examples\ExampleTextEditorsScreen;
-    use App\Orchid\Screens\Media\MediaListScreen;
-    use App\Orchid\Screens\NotificationChannel\NotificationChannelListScreen;
-    use App\Orchid\Screens\PlatformScreen;
-    use App\Orchid\Screens\Product\ProductEditScreen;
-    use App\Orchid\Screens\Product\ProductListScreen;
-    use App\Orchid\Screens\Role\RoleEditScreen;
+use App\Models\Template;
+use App\Models\Post;
+use App\Orchid\Screens\Country\CountryListScreen;
+use App\Orchid\Screens\Media\MediaListScreen;
+use App\Orchid\Screens\NotificationChannel\NotificationChannelListScreen;
+use App\Orchid\Screens\PlatformScreen;
+use App\Orchid\Screens\Post\PostCreateScreen;
+use App\Orchid\Screens\Post\PostEditScreen;
+use App\Orchid\Screens\Post\PostListScreen;
+use App\Orchid\Screens\Product\ProductEditScreen;
+use App\Orchid\Screens\Product\ProductListScreen;
+use App\Orchid\Screens\Role\RoleEditScreen;
 use App\Orchid\Screens\Role\RoleListScreen;
-    use App\Orchid\Screens\Theme\ThemeListScreen;
-    use App\Orchid\Screens\User\UserEditScreen;
+use App\Orchid\Screens\Template\TemplateEditScreen;
+use App\Orchid\Screens\Template\TemplateListScreen;
+use App\Orchid\Screens\Theme\ThemeListScreen;
+use App\Orchid\Screens\User\UserEditScreen;
 use App\Orchid\Screens\User\UserListScreen;
 use App\Orchid\Screens\User\UserProfileScreen;
 use Illuminate\Support\Facades\Route;
@@ -83,6 +80,43 @@ Route::screen('/media/list', MediaListScreen::class)
         ->parent('platform.index')
         ->push('Медиафайлы', route('platform.media.list')))
     ->name('platform.media.list');
+
+// Platform > Posts > List
+Route::screen('/posts/list', PostListScreen::class)
+    ->name('platform.posts.list')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('platform.index')
+        ->push("Посты", route('platform.posts.list')));
+
+// Platform > Posts > Post > Edit
+Route::screen('/posts/{post}/edit', PostEditScreen::class)
+    ->name('platform.post.edit')
+    ->breadcrumbs(fn(Trail $trail, Post $post) => $trail
+        ->parent('platform.posts.list')
+        ->push($post->name, route('platform.post.edit', $post)));
+
+// Platform > System > Users > Create
+Route::screen('/posts/create', PostCreateScreen::class)
+    ->name('platform.posts.create')
+    ->breadcrumbs(function (Trail $trail) {
+        return $trail
+            ->parent('platform.posts.list')
+            ->push('Создать посты', route('platform.posts.create'));
+    });
+
+// Platform > Templates > List
+Route::screen('/templates/list', TemplateListScreen::class)
+    ->name('platform.templates.list')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('platform.index')
+        ->push("Шаблоны", route('platform.templates.list')));
+
+// Platform > Templates > Template
+Route::screen('/templates/{template}/edit', TemplateEditScreen::class)
+    ->name('platform.template.edit')
+    ->breadcrumbs(fn(Trail $trail, Template $template) => $trail
+        ->parent('platform.templates.list')
+        ->push($template->name, route('platform.template.edit', $template)));
 
 // Platform > Profile
 Route::screen('profile', UserProfileScreen::class)

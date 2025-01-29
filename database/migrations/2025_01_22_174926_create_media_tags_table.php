@@ -16,8 +16,8 @@ return new class extends Migration
             $table->timestamps();
             $table->unsignedBigInteger('media_id');
             $table->unsignedBigInteger('tag_id');
-            $table->foreign('media_id')->references('id')->on('media')->onDelete('cascade');
-            $table->foreign('tag_id')->references('id')->on('tags')->onDelete('cascade');
+            $table->foreign('media_id')->nullable()->references('id')->on('media')->onDelete('cascade');
+            $table->foreign('tag_id')->nullable()->references('id')->on('tags')->onDelete('cascade');
         });
     }
 

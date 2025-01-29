@@ -16,7 +16,7 @@ return new class extends Migration
             $table->integer('x')->nullable();
             $table->integer('y')->nullable();
             $table->integer('z')->nullable();
-            $table->foreignId('property_id')->unique()->constrained()->onDelete('cascade');;
+            $table->foreignId('property_id')->nullable()->unique()->constrained()->onDelete('cascade');;
             $table->timestamps();
         });
     }

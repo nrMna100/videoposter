@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('name')->nullable();
             $table->integer('order')->nullable();
-            $table->foreignId('property_type_id')->constrained()->onDelete('cascade');
-            $table->foreignId('template_id')->constrained()->onDelete('cascade');
+            $table->foreignId('property_type_id')->nullable()->constrained()->onDelete('cascade');
+            $table->foreignId('template_id')->nullable()->constrained()->onDelete('cascade');
             $table->timestamps();
         });
     }
