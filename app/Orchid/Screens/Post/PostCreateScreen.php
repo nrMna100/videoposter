@@ -71,25 +71,24 @@ class PostCreateScreen extends Screen
             $templateFields = [
                 TD::make('media', 'Медиа')
                     ->render(function ($post) {
-                        $result = "<p class='mb-2'>{$post->media->name}</p>";
-
-                        $result .= "<div class='mb-2'>";
+                        $result = "<div class='d-flex justify-items-center'>";
+                        $result .= '<div class="me-2">';
                         if ($post->media->extension === 'mp4') {
                             $result .= "<a href='{$post->media->url()}' data-fancybox>";
-                            $result .= "<video src='{$post->media->url()}' style='max-height: 100px' class='img-fluid'></video>";
+                            $result .= "<video src='{$post->media->url()}' style='max-height: 36px' class='img-fluid'></video>";
                         } else {
-                            $result .= "<a class='mb-2' href='{$post->media->url()}' data-fancybox>";
-                            $result .= "<img src='{$post->media->url()}' style='max-height: 100px' class='img-fluid' alt='{$post->media->name}'/>";
+                            $result .= "<a href='{$post->media->url()}' data-fancybox>";
+                            $result .= "<img src='{$post->media->url()}' style='max-height: 36px' class='img-fluid' alt='{$post->media->name}'/>";
                         }
                         $result .= "</a>";
                         $result .= "</div>";
-
                         $result .= Link::make('Редактировать')
-                            ->icon('pencil')
-                            ->route('post.add.media', [$this->template, $post]);
+                            ->route('post.edit.media', $post->id);
+
+                        $result .= "</div>";
 
                     return $result;
-                }),
+                })->width(190),
                 TD::make('name', "Название")
                     ->render(function ($post) {
                         return Input::make("post.name.{$post->id}")
@@ -114,13 +113,13 @@ class PostCreateScreen extends Screen
                             ->method('deleteRecord', [
                                 'id' => $post->id,
                             ]);
-                    });
+                    })->alignRight()->width(150);
         } else {
             $templateFields = [];
         }
 
         return [
-            Layout::table('new_posts', $templateFields)
+            Layout::table('posts', $templateFields)
         ];
     }
 

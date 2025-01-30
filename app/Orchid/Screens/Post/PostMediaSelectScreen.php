@@ -20,21 +20,19 @@ use Orchid\Support\Facades\Layout;
 class PostMediaSelectScreen extends Screen
 {
     public $template;
-    public $post;
 
     /**
      * Fetch data to be displayed on the screen.
      *
      * @return array
      */
-    public function query(Template $template, Post $post): iterable
+    public function query(Template $template): iterable
     {
         $photos = Media::filters([MediaTagFilter::class])->where('extension', '!=', 'mp4')->get();
         $videos = Media::filters([MediaTagFilter::class])->where('extension', 'mp4')->get();
 
         return [
             'template' => $template,
-            'post' => $post,
             'photos' => $photos,
             'videos' => $videos,
         ];
@@ -47,7 +45,7 @@ class PostMediaSelectScreen extends Screen
      */
     public function name(): ?string
     {
-        return  $this->post->id ? 'Изменить медиа для поста' : 'Выбрать медиа для поста';
+        return  'Выбрать медиа для поста';
     }
 
     /**
@@ -58,7 +56,7 @@ class PostMediaSelectScreen extends Screen
     public function commandBar(): iterable
     {
         return [
-            Button::make($this->post->id ? 'Редактировать' : 'Создать')
+            Button::make( 'Создать')
                 ->method('create')
                 ->icon('box-arrow-in-up')
         ];
@@ -74,7 +72,6 @@ class PostMediaSelectScreen extends Screen
         return [
 
             MediaFiltersSelection::class,
-            /*
             Layout::tabs([
                 'Видео' => Layout::table('videos', [
                     TD::make('name', 'Превью')
@@ -145,7 +142,6 @@ class PostMediaSelectScreen extends Screen
                         ->alignRight()->width(150),
                 ])
             ])
-            */
         ];
     }
 
@@ -155,7 +151,6 @@ class PostMediaSelectScreen extends Screen
         return $this->post?->media_id === $media->id;
     }
 
-    /*
     public function create(Request $request): ?RedirectResponse
     {
         if (is_null($request->input('selected_media'))) {
@@ -174,5 +169,4 @@ class PostMediaSelectScreen extends Screen
             return redirect()->route('post.create', $this->template->id);
         }
     }
-    */
 }
