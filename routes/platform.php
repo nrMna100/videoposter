@@ -2,39 +2,39 @@
 
 declare(strict_types=1);
 
-use App\Models\Post;
-use App\Models\Template;
-use App\Orchid\Screens\Country\CountryListScreen;
-use App\Orchid\Screens\Media\MediaListScreen;
-use App\Orchid\Screens\NotificationChannel\NotificationChannelListScreen;
-use App\Orchid\Screens\PlatformScreen;
-use App\Orchid\Screens\Post\PostCreateScreen;
-use App\Orchid\Screens\Post\PostEditScreen;
-use App\Orchid\Screens\Post\PostListScreen;
-use App\Orchid\Screens\PostSelectMediaScreen;
-use App\Orchid\Screens\Product\ProductEditScreen;
-use App\Orchid\Screens\Product\ProductListScreen;
-use App\Orchid\Screens\Role\RoleEditScreen;
-use App\Orchid\Screens\Role\RoleListScreen;
-use App\Orchid\Screens\Template\TemplateEditScreen;
-use App\Orchid\Screens\Template\TemplateListScreen;
-use App\Orchid\Screens\Theme\ThemeListScreen;
-use App\Orchid\Screens\User\UserEditScreen;
-use App\Orchid\Screens\User\UserListScreen;
-use App\Orchid\Screens\User\UserProfileScreen;
-use Illuminate\Support\Facades\Route;
-use Tabuna\Breadcrumbs\Trail;
+    use App\Models\Post;
+    use App\Models\Template;
+    use App\Orchid\Screens\Country\CountryListScreen;
+    use App\Orchid\Screens\Media\MediaListScreen;
+    use App\Orchid\Screens\NotificationChannel\NotificationChannelListScreen;
+    use App\Orchid\Screens\PlatformScreen;
+    use App\Orchid\Screens\Post\PostCreateScreen;
+    use App\Orchid\Screens\Post\PostEditScreen;
+    use App\Orchid\Screens\Post\PostListScreen;
+    use App\Orchid\Screens\Post\PostMediaSelectScreen;
+    use App\Orchid\Screens\Product\ProductEditScreen;
+    use App\Orchid\Screens\Product\ProductListScreen;
+    use App\Orchid\Screens\Role\RoleEditScreen;
+    use App\Orchid\Screens\Role\RoleListScreen;
+    use App\Orchid\Screens\Template\TemplateEditScreen;
+    use App\Orchid\Screens\Template\TemplateListScreen;
+    use App\Orchid\Screens\Theme\ThemeListScreen;
+    use App\Orchid\Screens\User\UserEditScreen;
+    use App\Orchid\Screens\User\UserListScreen;
+    use App\Orchid\Screens\User\UserProfileScreen;
+    use Illuminate\Support\Facades\Route;
+    use Tabuna\Breadcrumbs\Trail;
 
-/*
-|--------------------------------------------------------------------------
-| Dashboard Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the need "dashboard" middleware group. Now create something great!
-|
-*/
+    /*
+    |--------------------------------------------------------------------------
+    | Dashboard Routes
+    |--------------------------------------------------------------------------
+    |
+    | Here is where you can register web routes for your application. These
+    | routes are loaded by the RouteServiceProvider within a group which
+    | contains the need "dashboard" middleware group. Now create something great!
+    |
+    */
 
     // Main
     Route::screen('/main', PlatformScreen::class)
@@ -57,10 +57,10 @@ use Tabuna\Breadcrumbs\Trail;
         ->name('post.edit');
 
     // Post -> Create -> Select media
-    Route::screen('/post/{template}/create/media', PostSelectMediaScreen::class)
-        ->breadcrumbs(fn (Trail $trail, $template) => $trail
+    Route::screen('/post/{template}/{post}/create/media', PostMediaSelectScreen::class)
+        ->breadcrumbs(fn (Trail $trail, $template, $post) => $trail
             ->parent('post.create')
-            ->push('Выбор медиафайла для поста', route('post.create.media', $template)))
+            ->push('Выбор медиафайла для поста', route('post.create.media', $template, $post)))
         ->name('post.create.media');
 
     // Post -> Create

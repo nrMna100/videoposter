@@ -16,7 +16,7 @@ use Orchid\Support\Facades\Layout;
 
 class PostCreateScreen extends Screen
 {
-    public $template_id;
+    public $template;
     public $new_posts;
 
     /**
@@ -24,11 +24,13 @@ class PostCreateScreen extends Screen
      *
      * @return array
      */
-    public function query(): iterable
+    public function query(Template $template): iterable
     {
         return [
-            'template_id' => request()->query('template_id'),
-            'new_posts' => Post::where('is_new', true)->where('template_id', request()->query('template_id'))->get(),
+            'template' => $template,
+            'posts' => Post::where('is_new', true)
+                ->where('template_id', $template->id)
+                ->get(),
         ];
     }
 
@@ -66,29 +68,26 @@ class PostCreateScreen extends Screen
      */
     public function layout(): iterable
     {
-        $template = Template::find($this->template_id);
-
-        if ($template->exists) {
+        if ($this->template->exists()) {
             $templateFields = [
-                TD::make('media', "Медиа")
-                ->render(function ($post) {
-                    $result = "<p class='mb-2'>{$post->media->name}</p>";
+                TD::make('media', 'Медиа')
+                    ->render(function ($post) {
+                        $result = "<p class='mb-2'>{$post->media->name}</p>";
 
-                    $result .= "<div class='mb-2'>";
-                    if ($post->media->extension === 'mp4') {
-                        $result .= "<a href='{$post->media->url()}' data-fancybox>";
-                        $result .= "<video src='{$post->media->url()}' style='max-height: 100px' class='img-fluid'></video>";
+                        $result .= "<div class='mb-2'>";
+                        if ($post->media->extension === 'mp4') {
+                            $result .= "<a href='{$post->media->url()}' data-fancybox>";
+                            $result .= "<video src='{$post->media->url()}' style='max-height: 100px' class='img-fluid'></video>";
+                        } else {
+                            $result .= "<a class='mb-2' href='{$post->media->url()}' data-fancybox>";
+                            $result .= "<img src='{$post->media->url()}' style='max-height: 100px' class='img-fluid' alt='{$post->media->name}'/>";
+                        }
                         $result .= "</a>";
-                    } else {
-                        $result .= "<a class='mb-2' href='{$post->media->url()}' data-fancybox>";
-                        $result .= "<img src='{$post->media->url()}' style='max-height: 100px' class='img-fluid' alt='{$post->media->name}'/>";
-                        $result .= "</a>";
-                    }
-                    $result .= "</div>";
+                        $result .= "</div>";
 
-                    $result .= Link::make("Редактировать")
-                        ->icon('pencil')
-                        ->route('platform.posts.create.select_media', ['template_id' => $this->template_id, 'post_id' => $post->id]);
+                        $result .= Link::make('Редактировать')
+                            ->icon('pencil')
+                            ->route('post.create.media', [$this->template, $post]);
 
                     return $result;
                 }),
@@ -99,10 +98,11 @@ class PostCreateScreen extends Screen
                 }),
             ];
 
-            foreach ($template->properties as $property) {
+            foreach ($this->template->properties as $property) {
                 $id = $property->id;
-                $templateFields[] = TD::make("post.template.properties.{$property->id}", $property->name)
-                    ->render(function ($post) use ($id) {
+                $name = $property->name;
+                $templateFields[] = TD::make("post.template.properties.{$id}", $name)
+                    ->render(function () use ($id) {
                         return Input::make("post.template.input.properties.{$id}");
                     });
             }
@@ -116,6 +116,8 @@ class PostCreateScreen extends Screen
                                 'id' => $post->id,
                             ]);
                     });
+        } else {
+            $templateFields = [];
         }
 
         return [
@@ -123,7 +125,7 @@ class PostCreateScreen extends Screen
         ];
     }
 
-    public function deleteRecord(int $id)
+    public function deleteRecord(int $id):void
     {
         $post = Post::find($id); // Use the correct model (Post instead of Template)
         if ($post) {
@@ -134,7 +136,6 @@ class PostCreateScreen extends Screen
         }
     }
 
-    /*TODO*/
     public function generate(Request $request): void
     {
         // Dynamically create validation rules for each post and its inputs

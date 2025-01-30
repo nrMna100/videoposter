@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Orchid\Screens;
+namespace App\Orchid\Screens\Post;
 
 use App\Helpers\MediaHelper;
 use App\Models\Media;
@@ -15,7 +15,7 @@ use Orchid\Screen\TD;
 use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 
-class PostSelectMediaScreen extends Screen
+class PostMediaSelectScreen extends Screen
 {
     public $template_id;
     public $post_id;
