@@ -58,7 +58,7 @@ class PostListScreen extends Screen
             ModalToggle::make('Добавить')
                 ->modal('modal')
                 ->icon('plus-square')
-                ->method('create'),
+                ->method('createPost'),
         ];
     }
 
@@ -114,9 +114,9 @@ class PostListScreen extends Screen
         ])];
     }
 
-    public function create(Request $request): RedirectResponse
+    public function createPost(Request $request): RedirectResponse
     {
-        return redirect()->route('post.create', $request->input('template'));
+        return redirect()->route('post.create', $request->get('template'));
     }
 
     public function deleteRecord(int $id): void
