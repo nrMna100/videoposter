@@ -40,7 +40,7 @@ class PostCreateScreen extends Screen
      */
     public function name(): ?string
     {
-        return 'Добавление постов';
+        return 'Добавление постов по шаблону ' . $this->template->name;
     }
 
     /**
@@ -53,7 +53,7 @@ class PostCreateScreen extends Screen
         return [
             Link::make('Добавить')
                 ->icon('plus-square')
-                ->route('post.create.media', $this->template),
+                ->route('post.add.media', $this->template),
             Button::make('Сгенерировать')
                 ->icon('arrow-repeat')
                 ->method('generate')
@@ -86,7 +86,7 @@ class PostCreateScreen extends Screen
 
                         $result .= Link::make('Редактировать')
                             ->icon('pencil')
-                            ->route('post.create.media', [$this->template, $post]);
+                            ->route('post.add.media', [$this->template, $post]);
 
                     return $result;
                 }),

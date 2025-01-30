@@ -72,6 +72,7 @@ class PostMediaSelectScreen extends Screen
     public function layout(): iterable
     {
         return [
+
             MediaFiltersSelection::class,
             /*
             Layout::tabs([
