@@ -118,8 +118,11 @@ class PostListScreen extends Screen
     public function deleteRecord(int $id): void
     {
         $post = Post::find($id);
-        $post->delete();
-
-        Alert::success("Пост «{$post->name}» был успешно удален");
+        if ($post) {
+            $post->delete();
+            Alert::success("Пост «{$post->name}» был успешно удален.");
+        } else {
+            Alert::error("Пост не найден.");
+        }
     }
 }

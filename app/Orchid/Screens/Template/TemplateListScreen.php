@@ -83,8 +83,11 @@ class TemplateListScreen extends Screen
     public function deleteRecord(int $id): void
     {
         $template = Template::find($id);
-        $template->delete();
-
-        Alert::success("Шаблон «{$template->name}» был успешно удален");
+        if ($template) {
+            $template->delete();
+            Alert::success("Шаблон «{$template->name}» был успешно удален.");
+        } else {
+            Alert::error("Шаблон не найден.");
+        }
     }
 }

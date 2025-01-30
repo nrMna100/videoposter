@@ -2,6 +2,7 @@
 
 namespace App\Orchid\Screens\Media;
 
+use App\Helpers\MediaHelper;
 use App\Models\Media;
 use App\Models\MediaTag;
 use App\Models\Tag;
@@ -131,7 +132,7 @@ class MediaListScreen extends Screen
                         })->alignRight()->width(200),
                     TD::make('size', 'Размер')
                         ->render(function ($media) {
-                            return $this->formatSizeUnits($media->size);
+                            return MediaHelper::formatSizeUnits($media->size);
                         })->alignRight()->width(150),
                     TD::make('', 'Действия')
                         ->render(function ($media) {
@@ -180,7 +181,7 @@ class MediaListScreen extends Screen
                         })->alignRight()->width(200),
                     TD::make('size', 'Размер')
                         ->render(function ($media) {
-                            return $this->formatSizeUnits($media->size);
+                            return MediaHelper::formatSizeUnits($media->size);
                         })->alignRight()->width(150),
                     TD::make('', 'Действия')
                         ->render(function ($media) {
@@ -230,7 +231,7 @@ class MediaListScreen extends Screen
     {
         if ($request->file('media')) {
             foreach ($request->file('media') as $file) {
-                $file_name = Str::slug(explode('.'.$file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
+                $file_name = Str::slug(explode('.' . $file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
                 Storage::putFileAs('media/', $file, $file_name . '.' . $file->getClientOriginalExtension());
 
                 Media::create([
@@ -245,7 +246,7 @@ class MediaListScreen extends Screen
             }
 
             Alert::success('Медиафайлы успешно загружены');
-        };
+        }
     }
 
     public function editMedia(Request $request): void
@@ -282,33 +283,4 @@ class MediaListScreen extends Screen
         Alert::success('Медиафайл успешно удалён');
     }
 
-    function formatSizeUnits($bytes)
-    {
-        if ($bytes >= 1073741824)
-        {
-            $bytes = number_format($bytes / 1073741824, 2) . ' GB';
-        }
-        elseif ($bytes >= 1048576)
-        {
-            $bytes = number_format($bytes / 1048576, 2) . ' MB';
-        }
-        elseif ($bytes >= 1024)
-        {
-            $bytes = number_format($bytes / 1024, 2) . ' KB';
-        }
-        elseif ($bytes > 1)
-        {
-            $bytes = $bytes . ' bytes';
-        }
-        elseif ($bytes == 1)
-        {
-            $bytes = $bytes . ' byte';
-        }
-        else
-        {
-            $bytes = '0 bytes';
-        }
-
-        return $bytes;
-    }
 }
