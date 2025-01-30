@@ -5,8 +5,14 @@ namespace App\Orchid\Screens\Template;
 use App\Models\Template;
 use App\Orchid\Filters\TemplateFilter;
 use App\Orchid\Layouts\TemplateSelection;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\Link;
+use Orchid\Screen\Actions\ModalToggle;
+use Orchid\Screen\Components\Cells\Boolean;
+use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Screen;
 use Orchid\Screen\TD;
 use Orchid\Support\Facades\Alert;
@@ -43,27 +49,38 @@ class TemplateListScreen extends Screen
     /**
      * The screen's action buttons.
      *
-     * @return \Orchid\Screen\Action[]
+     * @return Action[]
      */
     public function commandBar(): iterable
     {
-        return [];
+        return [
+            ModalToggle::make('Добавить')
+                ->icon('plus-square')
+                ->method('addTemplate')
+                ->modal('addTemplateModal')
+        ];
     }
 
     /**
      * The screen's layout elements.
      *
-     * @return \Orchid\Screen\Layout[]|string[]
+     * @return Layout[]|string[]
      */
     public function layout(): iterable
     {
         return [
+            Layout::modal('addTemplateModal', [
+                Layout::rows([
+                    Input::make('template.name')
+                ])
+            ])
+                ->title('Добавление шаблона'),
             TemplateSelection::class,
             Layout::table('templates', [
                 TD::make('name', 'Название')
                     ->render(function ($template) {
                      return Link::make($template->name)
-                         ->route('platform.template.edit', $template)
+                         ->route('template.edit', $template)
                          ->style("user-select: auto");
                     }),
                 TD::make('action', "Действие")
@@ -72,7 +89,7 @@ class TemplateListScreen extends Screen
                         return Button::make('Удалить')
                             ->icon('trash')
                             ->confirm("Вы уверены, что хотите удалить шаблон «{$template->name}»?")
-                            ->method('deleteRecord', [
+                            ->method('deleteTemplate', [
                                 'id' => $template->id,
                             ]);
                     })
@@ -80,7 +97,14 @@ class TemplateListScreen extends Screen
         ];
     }
 
-    public function deleteRecord(int $id): void
+    public function addTemplate(Request $request): RedirectResponse
+    {
+        $template = Template::create($request->get('template'));
+
+        return redirect()->route('platform.template.edit', $template->id);
+    }
+
+    public function deleteTemplate(int $id): void
     {
         $template = Template::find($id);
         if ($template) {

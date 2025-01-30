@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('properties', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('template_id');
             $table->string('name')->nullable();
             $table->integer('order')->nullable();
-            $table->foreignId('property_type_id')->nullable()->constrained()->onDelete('cascade');
-            $table->foreignId('template_id')->nullable()->constrained()->onDelete('cascade');
+            $table->string('type')->nullable();
             $table->timestamps();
         });
     }
