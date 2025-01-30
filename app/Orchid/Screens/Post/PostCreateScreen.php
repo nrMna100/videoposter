@@ -17,7 +17,6 @@ use Orchid\Support\Facades\Layout;
 class PostCreateScreen extends Screen
 {
     public $template;
-    public $new_posts;
 
     /**
      * Fetch data to be displayed on the screen.
@@ -41,7 +40,7 @@ class PostCreateScreen extends Screen
      */
     public function name(): ?string
     {
-        return "Создать посты";
+        return 'Добавление постов';
     }
 
     /**
@@ -53,11 +52,11 @@ class PostCreateScreen extends Screen
     {
         return [
             Link::make('Добавить')
-                ->icon('plus')
-                ->route('platform.posts.create.select_media', ['template_id' => $this->template_id]),
+                ->icon('plus-square')
+                ->route('post.create.media', $this->template),
             Button::make('Сгенерировать')
-                ->method("generate")
                 ->icon('arrow-repeat')
+                ->method('generate')
         ];
     }
 

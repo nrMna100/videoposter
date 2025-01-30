@@ -5,8 +5,10 @@ namespace App\Orchid\Screens\Post;
 use App\Helpers\MediaHelper;
 use App\Models\Media;
 use App\Models\Post;
+use App\Models\Template;
 use App\Orchid\Filters\MediaTagFilter;
 use App\Orchid\Layouts\Media\MediaFiltersSelection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
@@ -17,21 +19,22 @@ use Orchid\Support\Facades\Layout;
 
 class PostMediaSelectScreen extends Screen
 {
-    public $template_id;
-    public $post_id;
+    public $template;
+    public $post;
+
     /**
      * Fetch data to be displayed on the screen.
      *
      * @return array
      */
-    public function query(): iterable
+    public function query(Template $template, Post $post): iterable
     {
         $photos = Media::filters([MediaTagFilter::class])->where('extension', '!=', 'mp4')->get();
         $videos = Media::filters([MediaTagFilter::class])->where('extension', 'mp4')->get();
 
         return [
-            'template_id' => request()->query('template_id'),
-            'post_id' => request()->query('post_id'),
+            'template' => $template,
+            'post' => $post,
             'photos' => $photos,
             'videos' => $videos,
         ];
@@ -44,7 +47,7 @@ class PostMediaSelectScreen extends Screen
      */
     public function name(): ?string
     {
-        return  $this->post_id ? 'Изменить медиа для поста' : 'Выбрать медиа для поста';
+        return  $this->post->id ? 'Изменить медиа для поста' : 'Выбрать медиа для поста';
     }
 
     /**
@@ -55,7 +58,7 @@ class PostMediaSelectScreen extends Screen
     public function commandBar(): iterable
     {
         return [
-            Button::make($this->post_id ? 'Редактировать' : 'Создать')
+            Button::make($this->post->id ? 'Редактировать' : 'Создать')
                 ->method('create')
                 ->icon('box-arrow-in-up')
         ];
@@ -70,6 +73,7 @@ class PostMediaSelectScreen extends Screen
     {
         return [
             MediaFiltersSelection::class,
+            /*
             Layout::tabs([
                 'Видео' => Layout::table('videos', [
                     TD::make('name', 'Превью')
@@ -102,7 +106,7 @@ class PostMediaSelectScreen extends Screen
                         ->alignRight()->width(150),
                     TD::make('select', 'Выбрать')
                         ->render(function ($media) {
-                            return "<input type='radio' name='selected_media' value='{$media->id}'" . ($this->mediaIsSelected($media) ? " checked" : "") . ">";
+                            return "<input type='radio' name='selected_media' value='{$media->id}'" . ($this->checkPostMediaSelected($media) ? " checked" : "") . ">";
                         })
                         ->alignRight()->width(150),
                 ]),
@@ -135,35 +139,39 @@ class PostMediaSelectScreen extends Screen
                         })->alignRight()->width(150),
                     TD::make('select', 'Выбрать')
                         ->render(function ($media) {
-                            return "<input type='radio' name='selected_media' value='{$media->id}'" . ($this->mediaIsSelected($media) ? " checked" : "") . ">";
+                            return "<input type='radio' name='selected_media' value='{$media->id}'" . ($this->checkPostMediaSelected($media) ? " checked" : "") . ">";
                         })
                         ->alignRight()->width(150),
                 ])
             ])
+            */
         ];
     }
 
-    public function mediaIsSelected(Media $media) {
-        if ($this->post_id && $media->id === Post::find($this->post_id)->media_id) {
-            return true;
-        }
+
+    public function checkPostMediaSelected(Media $media): bool
+    {
+        return $this->post?->media_id === $media->id;
     }
 
-    public function create(Request $request)
+    /*
+    public function create(Request $request): ?RedirectResponse
     {
         if (is_null($request->input('selected_media'))) {
             Alert::error('Не выбрано ни одного медиа');
+            return null;
         } else {
-            if ($this->post_id) {
-                Post::find($this->post_id)->update(["media_id" => $request->selected_media]);
+            if ($this->post->exists) {
+                $this->post->update(["media_id" => $request->selected_media]);
             } else {
                 Post::create([
                     "media_id" => $request->selected_media,
-                    "template_id" => $this->template_id
+                    "template_id" => $this->template->id
                 ]);
             }
 
-            return redirect()->route('platform.posts.create', ['template_id' => $this->template_id]);
+            return redirect()->route('post.create', $this->template->id);
         }
     }
+    */
 }

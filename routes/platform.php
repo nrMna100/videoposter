@@ -51,24 +51,31 @@ declare(strict_types=1);
 
     // Post -> Edit
     Route::screen('/post/{post}/edit', PostEditScreen::class)
-        ->breadcrumbs(fn(Trail $trail, Post $post) => $trail
+        ->breadcrumbs(fn(Trail $trail, $post) => $trail
             ->parent('post.list')
             ->push($post->name, route('post.edit', $post)))
         ->name('post.edit');
 
+    // Post -> Edit media
+    Route::screen('/post/{post}/media/edit', PostMediaSelectScreen::class)
+        ->breadcrumbs(fn(Trail $trail, $post) => $trail
+            ->parent('post.edit', $post)
+            ->push($post->name, route('post.media.edit', $post)))
+        ->name('post.media.edit');
+
     // Post -> Create -> Select media
-    Route::screen('/post/{template}/{post}/create/media', PostMediaSelectScreen::class)
-        ->breadcrumbs(fn (Trail $trail, $template, $post) => $trail
+    Route::screen('/post/{template}/create/media', PostMediaSelectScreen::class)
+        ->breadcrumbs(fn (Trail $trail, $template) => $trail
             ->parent('post.create')
-            ->push('Выбор медиафайла для поста', route('post.create.media', $template, $post)))
+            ->push('Выбор медиафайла для поста', route('post.create.media', $template)))
         ->name('post.create.media');
 
     // Post -> Create
     Route::screen('/post/{template}/create', PostCreateScreen::class)
         ->breadcrumbs(fn (Trail $trail, $template) => $trail
             ->parent('post.list')
-            ->push('Создание поста', route('post.create', $template)))
-        ->name('posts.create');
+            ->push('Добавление постов', route('post.create', $template)))
+        ->name('post.create');
 
     // Post -> List
     Route::screen('/post/list', PostListScreen::class)
@@ -79,7 +86,7 @@ declare(strict_types=1);
 
     // Template -> Edit
     Route::screen('/template/{template}/edit', TemplateEditScreen::class)
-        ->breadcrumbs(fn(Trail $trail, Template $template) => $trail
+        ->breadcrumbs(fn(Trail $trail, $template) => $trail
             ->parent('template.list')
             ->push($template->name, route('template.edit', $template)))
         ->name('template.edit');
