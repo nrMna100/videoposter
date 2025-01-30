@@ -13,10 +13,11 @@ return new class extends Migration
     {
         Schema::create('property_positions', function (Blueprint $table) {
             $table->id();
-            $table->integer('x')->nullable();
-            $table->integer('y')->nullable();
-            $table->integer('z')->nullable();
-            $table->foreignId('property_id')->nullable()->unique()->constrained()->onDelete('cascade');;
+            $table->unsignedBigInteger('property_id');
+            $table->integer('x1')->nullable();
+            $table->integer('y1')->nullable();
+            $table->integer('x2')->nullable();
+            $table->integer('y2')->nullable();
             $table->timestamps();
         });
     }

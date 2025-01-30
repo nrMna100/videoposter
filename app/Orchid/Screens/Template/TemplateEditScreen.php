@@ -7,6 +7,7 @@ use App\Models\PropertyColor;
 use App\Models\Template;
 use App\Orchid\Fields\NamedGroup;
 use Illuminate\Http\Request;
+use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Screen;
@@ -16,6 +17,7 @@ use Orchid\Support\Facades\Layout;
 class TemplateEditScreen extends Screen
 {
     public $template;
+
     /**
      * Fetch data to be displayed on the screen.
      *
@@ -41,7 +43,7 @@ class TemplateEditScreen extends Screen
     /**
      * The screen's action buttons.
      *
-     * @return \Orchid\Screen\Action[]
+     * @return Action[]
      */
     public function commandBar(): iterable
     {
@@ -55,7 +57,7 @@ class TemplateEditScreen extends Screen
     /**
      * The screen's layout elements.
      *
-     * @return \Orchid\Screen\Layout[]|string[]
+     * @return Layout[]|string[]
      */
     public function layout(): iterable
     {

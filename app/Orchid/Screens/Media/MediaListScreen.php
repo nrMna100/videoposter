@@ -209,7 +209,7 @@ class MediaListScreen extends Screen
         ];
     }
 
-    public function asyncGetMedia(Request $request)
+    public function asyncGetMedia(Request $request): array
     {
         $media = Media::find($request->get('id'));
         $tags = [];

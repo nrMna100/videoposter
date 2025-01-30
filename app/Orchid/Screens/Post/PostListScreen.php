@@ -5,8 +5,11 @@ namespace App\Orchid\Screens\Post;
 use App\Models\Post;
 use App\Models\Template;
 use App\Orchid\Filters\PostFilter;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use App\Orchid\Layouts\PostSelection;
+use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
@@ -47,14 +50,14 @@ class PostListScreen extends Screen
     /**
      * The screen's action buttons.
      *
-     * @return \Orchid\Screen\Action[]
+     * @return Action[]
      */
     public function commandBar(): iterable
     {
         return [
             ModalToggle::make('Добавить')
                 ->modal('modal')
-                ->icon('plus')
+                ->icon('plus-square')
                 ->method('create'),
         ];
     }
@@ -62,7 +65,8 @@ class PostListScreen extends Screen
     /**
      * The screen's layout elements.
      *
-     * @return \Orchid\Screen\Layout[]|string[]
+     * @return Layout[]|string[]
+     * @throws BindingResolutionException
      */
     public function layout(): iterable
     {
@@ -110,9 +114,9 @@ class PostListScreen extends Screen
         ])];
     }
 
-    public function create(Request $request)
+    public function create(Request $request): RedirectResponse
     {
-        return redirect()->route('platform.posts.create', ['template_id' => $request->input('template')]);
+        return redirect()->route('post.create', $request->input('template'));
     }
 
     public function deleteRecord(int $id): void

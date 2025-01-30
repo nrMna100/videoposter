@@ -36,9 +36,65 @@ use Tabuna\Breadcrumbs\Trail;
 |
 */
 
-// Main
-Route::screen('/main', PlatformScreen::class)
-    ->name('platform.main');
+    // Main
+    Route::screen('/main', PlatformScreen::class)
+        ->breadcrumbs(fn(Trail $trail) => $trail
+            ->push(' Главная', route('platform.main')))
+        ->name('platform.main');
+
+    // Media list
+    Route::screen('/media/list', MediaListScreen::class)
+        ->breadcrumbs(fn(Trail $trail) => $trail
+            ->parent('platform.main')
+            ->push('Список медиафайлов', route('media.list')))
+        ->name('media.list');
+
+    // Post -> Edit
+    Route::screen('/post/{post}/edit', PostEditScreen::class)
+        ->breadcrumbs(fn(Trail $trail, Post $post) => $trail
+            ->parent('post.list')
+            ->push($post->name, route('post.edit', $post)))
+        ->name('post.edit');
+
+    // Post -> Create -> Select media
+    Route::screen('/post/{template}/create/media', PostSelectMediaScreen::class)
+        ->breadcrumbs(fn (Trail $trail, $template) => $trail
+            ->parent('post.create')
+            ->push('Выбор медиафайла для поста', route('post.create.media', $template)))
+        ->name('post.create.media');
+
+    // Post -> Create
+    Route::screen('/post/{template}/create', PostCreateScreen::class)
+        ->breadcrumbs(fn (Trail $trail, $template) => $trail
+            ->parent('post.list')
+            ->push('Создание поста', route('post.create', $template)))
+        ->name('posts.create');
+
+    // Post -> List
+    Route::screen('/post/list', PostListScreen::class)
+        ->breadcrumbs(fn(Trail $trail) => $trail
+            ->parent('platform.main')
+            ->push('Список постов', route('post.list')))
+        ->name('post.list');
+
+    // Template -> Edit
+    Route::screen('/template/{template}/edit', TemplateEditScreen::class)
+        ->breadcrumbs(fn(Trail $trail, Template $template) => $trail
+            ->parent('template.list')
+            ->push($template->name, route('template.edit', $template)))
+        ->name('template.edit');
+
+    // Template -> List
+    Route::screen('/template/list', TemplateListScreen::class)
+        ->breadcrumbs(fn(Trail $trail) => $trail
+            ->parent('platform.main')
+            ->push('Список шаблонов', route('template.list')))
+        ->name('template.list');
+
+
+
+
+
 
 // Country list
 Route::screen('/country/list', CountryListScreen::class)
@@ -74,71 +130,6 @@ Route::screen('/notification/channels/list', NotificationChannelListScreen::clas
         ->parent('platform.index')
         ->push('Каналы уведомлений', route('platform.notification.channels')))
     ->name('platform.notification.channels');
-
-// Media list
-Route::screen('/media/list', MediaListScreen::class)
-    ->breadcrumbs(fn(Trail $trail) => $trail
-        ->parent('platform.index')
-        ->push('Медиафайлы', route('platform.media.list')))
-    ->name('platform.media.list');
-
-// Platform > Posts > List
-Route::screen('/posts/list', PostListScreen::class)
-    ->name('platform.posts.list')
-    ->breadcrumbs(fn(Trail $trail) => $trail
-        ->parent('platform.index')
-        ->push("Посты", route('platform.posts.list')));
-
-// Platform > Posts > Post > Edit
-Route::screen('/posts/{post}/edit', PostEditScreen::class)
-    ->name('platform.post.edit')
-    ->breadcrumbs(fn(Trail $trail, Post $post) => $trail
-        ->parent('platform.posts.list')
-        ->push($post->name, route('platform.post.edit', $post)));
-
-// Platform > Posts > Create
-Route::screen('/posts/create', PostCreateScreen::class)
-    ->name('platform.posts.create')
-    ->breadcrumbs(function (Trail $trail) {
-        $templateId = request()->query('template_id');
-        $url = route('platform.posts.create');
-        if ($templateId) {
-            $url .= '?template_id=' . $templateId;
-        }
-
-        return $trail
-            ->parent('platform.posts.list')
-            ->push('Создать посты', $url);
-    });
-
-// Platform > Posts > Create > Select media
-Route::screen('/posts/create/select-media', PostSelectMediaScreen::class)
-    ->name('platform.posts.create.select_media')
-    ->breadcrumbs(function (Trail $trail) {
-        $templateId = request()->query('template_id');
-        $currentUrl = route('platform.posts.create.select_media');
-        if ($templateId) {
-            $currentUrl .= '?template_id=' . $templateId;
-        }
-
-        return $trail
-            ->parent('platform.posts.create')
-            ->push('Выбрать медиа для поста', $currentUrl);
-    });
-
-// Platform > Templates > List
-Route::screen('/templates/list', TemplateListScreen::class)
-    ->name('platform.templates.list')
-    ->breadcrumbs(fn(Trail $trail) => $trail
-        ->parent('platform.index')
-        ->push("Шаблоны", route('platform.templates.list')));
-
-// Platform > Templates > Template
-Route::screen('/templates/{template}/edit', TemplateEditScreen::class)
-    ->name('platform.template.edit')
-    ->breadcrumbs(fn(Trail $trail, Template $template) => $trail
-        ->parent('platform.templates.list')
-        ->push($template->name, route('platform.template.edit', $template)));
 
 // Platform > Profile
 Route::screen('profile', UserProfileScreen::class)

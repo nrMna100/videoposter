@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('property_colors', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('property_id');
             $table->string('bg_color')->nullable();
-            $table->string('text_color')->nullable();
             $table->string('border_color')->nullable();
-            $table->foreignId('property_id')->nullable()->unique()->constrained()->onDelete('cascade');;
+            $table->string('font_color')->nullable();
             $table->timestamps();
         });
     }

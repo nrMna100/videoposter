@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('media_id');
+            $table->unsignedBigInteger('template_id');
             $table->string('name')->nullable();
-            $table->foreignId('template_id')->nullable()->constrained()->onDelete('cascade');
             $table->boolean('is_new')->default(1);
             $table->timestamps();
         });

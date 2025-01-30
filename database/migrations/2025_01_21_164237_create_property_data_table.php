@@ -13,11 +13,12 @@ return new class extends Migration
     {
         Schema::create('property_data', function (Blueprint $table) {
             $table->id();
-            $table->string('user_data')->nullable();
+            $table->unsignedBigInteger('post_id');
+            $table->unsignedBigInteger('property_id');
             $table->string('font_size')->nullable();
-            $table->string('border_radius')->nullable();
-            $table->foreignId('property_id')->nullable()->unique()->constrained()->onDelete('cascade');;
-            $table->foreignId('post_id')->nullable()->unique()->constrained()->onDelete('cascade');
+            $table->string('text')->nullable();
+            $table->integer('rx')->nullable();
+            $table->integer('ry')->nullable();
             $table->timestamps();
         });
     }
