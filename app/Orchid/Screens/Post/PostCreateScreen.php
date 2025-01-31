@@ -74,11 +74,11 @@ class PostCreateScreen extends Screen
                         $result = "<div class='d-flex justify-items-center'>";
                         $result .= '<div class="me-2">';
                         if ($post->media?->extension === 'mp4') {
-                            $result .= "<a href='{$post->media->url()}' data-fancybox>";
-                            $result .= "<video src='{$post->media->url()}' style='max-height: 36px' class='img-fluid'></video>";
+                            $result .= "<a href='{$post->media?->url()}' data-fancybox>";
+                            $result .= "<video src='{$post->media?->url()}' style='max-height: 36px' class='img-fluid'></video>";
                         } else {
-                            $result .= "<a href='{$post->media->url()}' data-fancybox>";
-                            $result .= "<img src='{$post->media->url()}' style='max-height: 36px' class='img-fluid' alt='{$post->media->name}'/>";
+                            $result .= "<a href='{$post->media?->url()}' data-fancybox>";
+                            $result .= "<img src='{$post->media?->url()}' style='max-height: 36px' class='img-fluid' alt='{$post->media?->name}'/>";
                         }
                         $result .= "</a>";
                         $result .= "</div>";

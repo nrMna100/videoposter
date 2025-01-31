@@ -6,19 +6,19 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "laravel/framework": "^11.9",
-        "laravel/tinker": "^2.9",
-        "orchid/platform": "^14.27",
-        "pbmedia/laravel-ffmpeg": "^8.5",
+        "laravel/framework": "^11.41.3",
+        "laravel/tinker": "^2.10.1",
+        "orchid/platform": "^14.44.1",
+        "pbmedia/laravel-ffmpeg": "^8.6.0",
 	    "ext-imagick": "*"
     },
     "require-dev": {
-        "fakerphp/faker": "^1.23",
-        "laravel/pint": "^1.13",
-        "laravel/sail": "^1.26",
-        "mockery/mockery": "^1.6",
-        "nunomaduro/collision": "^8.0",
-        "phpunit/phpunit": "^11.0.1"
+        "fakerphp/faker": "^1.24.1",
+        "laravel/pint": "^1.20.0",
+        "laravel/sail": "^1.41.0",
+        "mockery/mockery": "^1.6.12",
+        "nunomaduro/collision": "^8.6.1",
+        "phpunit/phpunit": "^11.5.6"
     },
     "autoload": {
         "psr-4": {

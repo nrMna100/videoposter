@@ -3,7 +3,14 @@
 namespace App\Orchid\Screens\Property;
 
 use App\Models\Property;
+use Orchid\Screen\Action;
+use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Fields\Group;
+use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Screen;
+use Orchid\Support\Color;
+use Orchid\Support\Facades\Layout;
 
 class PropertyEditScreen extends Screen
 {
@@ -17,7 +24,10 @@ class PropertyEditScreen extends Screen
     public function query(Property $property): iterable
     {
         return [
-            'property' => $property
+            'property' => $property,
+            'color' => $property->color()->first(),
+            'data' => $property->data()->first(),
+            'position' => $property->position()->first()
         ];
     }
 
@@ -28,13 +38,13 @@ class PropertyEditScreen extends Screen
      */
     public function name(): ?string
     {
-        return 'PropertyEditScreen';
+        return 'Редактирование элемента - ' . $this->property->name;
     }
 
     /**
      * The screen's action buttons.
      *
-     * @return \Orchid\Screen\Action[]
+     * @return Action[]
      */
     public function commandBar(): iterable
     {
@@ -44,10 +54,93 @@ class PropertyEditScreen extends Screen
     /**
      * The screen's layout elements.
      *
-     * @return \Orchid\Screen\Layout[]|string[]
+     * @return Layout[]|string[]
      */
     public function layout(): iterable
     {
-        return [];
+        return [
+            Layout::block(Layout::rows([
+                Group::make([
+                    Input::make('color.bg_color')
+                        ->title('Цвет фона')
+                        ->type('color'),
+                    Input::make('color.border_color')
+                        ->title('Цвет обводки')
+                        ->type('color'),
+                    Input::make('color.font_color')
+                        ->title('Цвет текста')
+                        ->type('color'),
+                    ])
+            ]))
+                ->title('Информация о цвете')
+                ->commands(
+                    Button::make('Сохранить')
+                        ->icon('save')
+                        ->method('save')
+                        ->type(Color::BASIC)
+                ),
+            Layout::block(Layout::rows([
+                Group::make([
+                    Input::make('data.font_size')
+                        ->min(1)
+                        ->title('Размер текста')
+                        ->type('number'),
+                    Input::make('data.rx')
+                        ->min(0)
+                        ->title('X радиус обводки')
+                        ->type('number'),
+                    Input::make('data.ry')
+                        ->min(0)
+                        ->title('Y радиус обводки')
+                        ->type('number'),
+                ])
+            ]))
+                ->title('Информация о свойствах')
+                ->commands(
+                    Button::make('Сохранить')
+                        ->icon('save')
+                        ->method('save')
+                        ->type(Color::BASIC)
+                ),
+            Layout::block(Layout::rows([
+                Group::make([
+                    Input::make('position.x1')
+                        ->min(1)
+                        ->title('X1 координата')
+                        ->type('number'),
+                    Input::make('position.x2')
+                        ->min(0)
+                        ->title('X2 координата')
+                        ->type('number'),
+                    Input::make('position.y1')
+                        ->min(1)
+                        ->title('Y1 координата')
+                        ->type('number'),
+                    Input::make('position.y2')
+                        ->min(0)
+                        ->title('Y2 координата')
+                        ->type('number'),
+                ]),
+                Select::make('position.gravity')
+                    ->options([
+                        1 => 'Верх лево',
+                        2 => 'Верх центр',
+                        3 => 'Верх право',
+                        4 => 'Лево центр',
+                        5 => 'Центр',
+                        6 => 'Право центр',
+                        7 => 'Низ лево',
+                        8 => 'Низ центр',
+                        9 => 'Низ право'
+                    ])
+            ]))
+                ->title('Информация о позиции')
+                ->commands(
+                    Button::make('Сохранить')
+                        ->icon('save')
+                        ->method('save')
+                        ->type(Color::BASIC)
+                ),
+        ];
     }
 }

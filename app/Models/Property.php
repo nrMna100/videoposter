@@ -2,12 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Orchid\Filters\Filterable;
 use Orchid\Platform\Concerns\Sortable;
 use Orchid\Screen\AsSource;
 
@@ -27,9 +25,14 @@ class Property extends Model
         return $this->belongsTo(Template::class);
     }
 
-    public function type(): BelongsTo
+    public function color(): HasOne
     {
-        return $this->belongsTo(PropertyType::class, 'property_type_id');
+        return $this->hasOne(PropertyColor::class);
+    }
+
+    public function data(): HasOne
+    {
+        return $this->hasOne(PropertyData::class);
     }
 
     public function position(): HasOne
@@ -37,13 +40,8 @@ class Property extends Model
         return $this->hasOne(PropertyPosition::class);
     }
 
-    public function color(): HasOne
+    public function text(): HasOne
     {
-        return $this->hasOne(PropertyColor::class);
-    }
-
-    public function data(): HasMany
-    {
-        return $this->hasMany(PropertyData::class);
+        return $this->hasOne(PropertyText::class);
     }
 }

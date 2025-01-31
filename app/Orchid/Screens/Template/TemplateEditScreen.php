@@ -3,9 +3,7 @@
 namespace App\Orchid\Screens\Template;
 
 use App\Models\Property;
-use App\Models\PropertyColor;
 use App\Models\Template;
-use App\Orchid\Fields\NamedGroup;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
@@ -13,6 +11,7 @@ use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Select;
+use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Screen;
 use Orchid\Screen\Sight;
 use Orchid\Support\Facades\Alert;
@@ -29,6 +28,9 @@ class TemplateEditScreen extends Screen
      */
     public function query(Template $template): iterable
     {
+
+        $template->load('attachments');
+
         return [
             'template' => $template,
             'properties' => $template->properties()->sorted()->get()
@@ -53,13 +55,13 @@ class TemplateEditScreen extends Screen
     public function commandBar(): iterable
     {
         return [
-            Button::make('Сохранить')
-                ->icon('save')
-                ->method('saveTemplate'),
             ModalToggle::make('Добавить элемент')
                 ->icon('plus-square')
                 ->method('addProperty')
-                ->modal('addPropertyModal')
+                ->modal('addPropertyModal'),
+            Button::make('Сохранить')
+                ->icon('save')
+                ->method('saveTemplate'),
         ];
     }
 
@@ -87,28 +89,31 @@ class TemplateEditScreen extends Screen
             ])
                 ->applyButton('Добавить')
                 ->title('Добавление элемента'),
-
-            Layout::rows([
-                Input::make('template.name')
-                    ->type('text')
-                    ->required()
-                    ->title('Название')
-            ]),
-            Layout::sortable('properties', [
-                Sight::make('name')->render(fn($property) =>
+            Layout::split([
+                Layout::rows([
+                    Input::make('template.name')
+                        ->type('text')
+                        ->required()
+                        ->title('Название'),
+                    Upload::make('template.attachments')
+                        ->title('Превью')
+                ]),
+                Layout::sortable('properties', [
+                    Sight::make('name')->render(fn($property) =>
                     Link::make($property->name)
                         ->icon('box-arrow-in-right')
                         ->route('property.edit', $property)
-                ),
-                Sight::make('type')->render(fn($property) =>
+                    ),
+                    Sight::make('type')->render(fn($property) =>
                     match ($property->type) {
                         'image' => 'Картинка',
                         'circle' => 'Круг',
                         'rectangle' => 'Прямоугольник',
                         'text' => 'Текст',
                     }
-                )
-            ])
+                    )
+                ])
+            ])->ratio('30/70'),
         ];
     }
 
@@ -124,25 +129,11 @@ class TemplateEditScreen extends Screen
 
     public function saveTemplate(Template $template, Request $request): void
     {
-        $data = $request->get('template');
+        $template->fill($request->get('template'))->save();
 
-        $template->fill(['name' => $data['name']])->save();
-
-        if (isset($data['properties'])) {
-            foreach ($data['properties'] as $propertyId => $propertyData) {
-
-                if (isset($propertyData['colors'])) {
-                    foreach ($propertyData['colors'] as $colorId => $colors) {
-                        $propertyColor = PropertyColor::find($colorId);
-
-                        if ($propertyColor) {
-                            $propertyColor->fill($colors)->save();
-                        }
-                    }
-                }
-
-            }
-        }
+        $template->attachments()->syncWithoutDetaching(
+            $request->input('template.attachments', [])
+        );
 
         Alert::success('Шаблон успешно обновлён');
     }
