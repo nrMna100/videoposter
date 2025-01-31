@@ -83,10 +83,6 @@ class TemplateEditScreen extends Screen
                             'text' => 'Текст',
                         ])
                         ->title('Тип'),
-                    Input::make('property.order')
-                        ->min(0)
-                        ->title('Порядок')
-                        ->type('number'),
                 ])
             ])
                 ->applyButton('Добавить')
@@ -104,6 +100,14 @@ class TemplateEditScreen extends Screen
                         ->icon('box-arrow-in-right')
                         ->route('property.edit', $property)
                 ),
+                Sight::make('type')->render(fn($property) =>
+                    match ($property->type) {
+                        'image' => 'Картинка',
+                        'circle' => 'Круг',
+                        'rectangle' => 'Прямоугольник',
+                        'text' => 'Текст',
+                    }
+                )
             ])
         ];
     }
