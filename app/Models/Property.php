@@ -2,22 +2,21 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Orchid\Platform\Concerns\Sortable;
-use Orchid\Screen\AsSource;
 
 class Property extends Model
 {
-    use AsSource, Sortable;
+    use HasFactory;
 
     protected $fillable = [
         'name',
         'order',
         'type',
-        'template_id'
+        'template_id',
     ];
 
     public function template(): BelongsTo
@@ -25,23 +24,18 @@ class Property extends Model
         return $this->belongsTo(Template::class);
     }
 
-    public function color(): HasOne
-    {
-        return $this->hasOne(PropertyColor::class);
-    }
-
-    public function data(): HasOne
-    {
-        return $this->hasOne(PropertyData::class);
-    }
-
     public function position(): HasOne
     {
         return $this->hasOne(PropertyPosition::class);
     }
 
-    public function text(): HasOne
+    public function color(): HasOne
     {
-        return $this->hasOne(PropertyText::class);
+        return $this->hasOne(PropertyColor::class);
+    }
+
+    public function data(): HasMany
+    {
+        return $this->hasMany(PropertyData::class);
     }
 }

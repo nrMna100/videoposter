@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Media;
 use App\Models\Template;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,6 +21,7 @@ class PostFactory extends Factory
         return [
             'name' => $this->faker->city,
             'template_id' => Template::factory(),
+            'media_id' => Media::factory(),
         ];
     }
 }

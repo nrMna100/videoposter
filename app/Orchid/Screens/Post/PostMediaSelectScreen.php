@@ -104,7 +104,7 @@ class PostMediaSelectScreen extends Screen
                         ->alignRight()->width(150),
                     TD::make('select', 'Выбрать')
                         ->render(function ($media) {
-                            return "<input type='radio' name='selected_media' value='{$media->id}'" . ($this->checkPostMediaSelected($media) ? " checked" : "") . ">";
+                            return "<input type='radio' name='selected_media' value='{$media->id}'>";
                         })
                         ->alignRight()->width(150),
                 ]),
@@ -137,18 +137,12 @@ class PostMediaSelectScreen extends Screen
                         })->alignRight()->width(150),
                     TD::make('select', 'Выбрать')
                         ->render(function ($media) {
-                            return "<input type='radio' name='selected_media' value='{$media->id}'" . ($this->checkPostMediaSelected($media) ? " checked" : "") . ">";
+                            return "<input type='radio' name='selected_media' value='{$media->id}'>";
                         })
                         ->alignRight()->width(150),
                 ])
             ])
         ];
-    }
-
-
-    public function checkPostMediaSelected(Media $media): bool
-    {
-        return $this->post?->media_id === $media->id;
     }
 
     public function create(Request $request): ?RedirectResponse
@@ -157,14 +151,10 @@ class PostMediaSelectScreen extends Screen
             Alert::error('Не выбрано ни одного медиа');
             return null;
         } else {
-            if ($this->post->exists) {
-                $this->post->update(["media_id" => $request->selected_media]);
-            } else {
-                Post::create([
-                    "media_id" => $request->selected_media,
-                    "template_id" => $this->template->id
-                ]);
-            }
+            Post::create([
+                "media_id" => $request->selected_media,
+                "template_id" => $this->template->id
+            ]);
 
             return redirect()->route('post.create', $this->template->id);
         }

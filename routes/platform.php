@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
-    use App\Models\Post;
-    use App\Models\Template;
     use App\Orchid\Screens\Country\CountryListScreen;
     use App\Orchid\Screens\Media\MediaListScreen;
     use App\Orchid\Screens\NotificationChannel\NotificationChannelListScreen;
     use App\Orchid\Screens\PlatformScreen;
     use App\Orchid\Screens\Post\PostCreateScreen;
-    use App\Orchid\Screens\Post\PostEditMediaScreen;
     use App\Orchid\Screens\Post\PostEditScreen;
+    use App\Orchid\Screens\Post\PostEditMediaScreen;
     use App\Orchid\Screens\Post\PostListScreen;
     use App\Orchid\Screens\Post\PostMediaSelectScreen;
     use App\Orchid\Screens\Product\ProductEditScreen;

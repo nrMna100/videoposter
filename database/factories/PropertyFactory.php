@@ -21,7 +21,6 @@ class PropertyFactory extends Factory
         return [
             'name' => $this->faker->word,
             'order' => $this->faker->numberBetween(1, 100),
-            'property_type_id' => PropertyType::factory(),
             'template_id' => Template::factory(),
         ];
     }

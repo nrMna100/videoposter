@@ -3,6 +3,7 @@
 namespace App\Orchid\Screens\Post;
 
 use App\Models\Post;
+use App\Models\PropertyText;
 use App\Models\Template;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
@@ -40,7 +41,7 @@ class PostCreateScreen extends Screen
      */
     public function name(): ?string
     {
-        return 'Добавление постов по шаблону ' . $this->template->name;
+        return "Добавление постов по шаблону «{$this->template->name}»";
     }
 
     /**
@@ -56,7 +57,7 @@ class PostCreateScreen extends Screen
                 ->route('post.add.media', $this->template),
             Button::make('Сгенерировать')
                 ->icon('arrow-repeat')
-                ->method('generate')
+                ->method('generatePosts')
         ];
     }
 
@@ -81,39 +82,44 @@ class PostCreateScreen extends Screen
                             $result .= "<img src='{$post->media?->url()}' style='max-height: 36px' class='img-fluid' alt='{$post->media?->name}'/>";
                         }
                         $result .= "</a>";
+
                         $result .= "</div>";
                         $result .= Link::make('Редактировать')
                             ->route('post.edit.media', $post->id);
-
                         $result .= "</div>";
 
-                    return $result;
-                })->width(190),
+                        return $result;
+                    })->width(190),
                 TD::make('name', "Название")
+                    ->width(300)
                     ->render(function ($post) {
-                        return Input::make("post.name.{$post->id}")
+                        return Input::make("posts[{$post->id}][name]")
                             ->value($post->name);
-                }),
+                    }),
             ];
 
-            foreach ($this->template->properties as $property) {
-                $id = $property->id;
-                $name = $property->name;
-                $templateFields[] = TD::make("post.template.properties.{$id}", $name)
-                    ->render(function () use ($id) {
-                        return Input::make("post.template.input.properties.{$id}");
-                    });
+            foreach ($this->template->properties()->where('type', 'text')->get() as $property) {
+                $propertyId = $property->id;
+
+                $templateFields[] = TD::make("property.{$propertyId}", $property->name)
+                    ->render(function ($post) use ($propertyId) {
+                        $propertyText = PropertyText::where('post_id', $post->id)->where('property_id', $propertyId)->first();
+
+                        return Input::make("posts[{$post->id}][properties][{$propertyId}]")
+                            ->value($propertyText?->name);
+                    })
+                    ->width(300);
             }
 
             $templateFields[] = TD::make('actions', "Действия")
-                    ->render(function ($post) {
-                        return Button::make('Удалить')
-                            ->icon('trash')
-                            ->confirm("Вы уверены, что хотите удалить пост?")
-                            ->method('deleteRecord', [
-                                'id' => $post->id,
-                            ]);
-                    })->alignRight()->width(150);
+                ->render(function ($post) {
+                    return Button::make('Удалить')
+                        ->icon('trash')
+                        ->confirm("Вы уверены, что хотите удалить пост?")
+                        ->method('deleteRecord', [
+                            'id' => $post->id,
+                        ]);
+                })->alignRight()->width(150);
         } else {
             $templateFields = [];
         }
@@ -125,7 +131,7 @@ class PostCreateScreen extends Screen
 
     public function deleteRecord(int $id):void
     {
-        $post = Post::find($id); // Use the correct model (Post instead of Template)
+        $post = Post::find($id);
         if ($post) {
             $post->delete();
             Alert::success("Пост был успешно удален.");
@@ -134,26 +140,51 @@ class PostCreateScreen extends Screen
         }
     }
 
-    public function generate(Request $request): void
+    public function generatePosts(Request $request): void
     {
-        // Dynamically create validation rules for each post and its inputs
-        $rules = [];
-        foreach ($this->new_posts as $post) {
-            if ($request->input("post_name_{$post->id}")) {
-                $post->update(["name" => $request->input("post_name_{$post->id}")]);
-            }
-            $rules["post_name_{$post->id}"] = 'required'; // Validate the post name
-            foreach ($post->template->properties as $property) {
-                $rules["post.template.input.properties.{$property->id}.{$post->id}"] = 'required'; // Validate each property
-            }
+        $properties = $this->template->properties->pluck('name', 'id')->toArray();
+        $customPropertyAttributes = [
+            'posts' => 'Посты',
+            'posts.*.name' => 'Название поста',
+        ];
+
+        foreach ($properties as $propertyId => $propertyName) {
+            $customPropertyAttributes["posts.*.properties.$propertyId"] = $propertyName;
         }
 
-        // Validate the request data
-        $request->validate($rules);
+        $validatedData = $request->validate([
+            'posts' => 'required|array',
+            'posts.*.name' => 'required|string|max:255',
+            'posts.*.properties' => 'required|array',
+            'posts.*.properties.*' => 'required|string|max:255',
+        ], [
+            'posts.required' => 'Необходимо создать хотя бы один пост.',
+            'posts.*.name.required' => 'Название поста обязательно.',
+            'posts.*.name.max' => 'Название поста не должно превышать 255 символов.',
+            'posts.*.properties.*.required' => 'Название свойства :attribute обязательно.',
+            'posts.*.properties.*.max' => 'Свойство :attribute не должно превышать 255 символов.',
+        ], $customPropertyAttributes );
 
-        // If validation passes, proceed with the generation logic
-        foreach ($this->new_posts as $new_post) {
-            $new_post->update(["is_new" => false]);
+        foreach ($validatedData['posts'] as $postId => $postData) {
+            foreach ($postData["properties"] as $propertyId => $propertyValue) {
+                $propertyText = PropertyText::where('post_id', $postId)->where('property_id', $propertyId);
+
+                if ($propertyText->exists()) {
+                    $propertyText->update(["text" => $propertyValue]);
+                } else {
+                    PropertyText::create([
+                        "post_id" => $postId,
+                        "property_id" => $propertyId,
+                        "text" => $propertyValue,
+                    ]);
+                }
+            }
+
+            $post =  Post::find($postId);
+            $post->update([
+                "name" => $postData["name"],
+                "is_new" => false
+            ]);
         }
 
         Alert::success("Посты успешно сгенерированы.");

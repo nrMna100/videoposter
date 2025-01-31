@@ -87,7 +87,7 @@ class PostListScreen extends Screen
                 TD::make('name', 'Название')
                     ->render(function ($post) {
                         return Link::make($post->name)
-                            ->route('platform.post.edit', $post)
+                            ->route('post.edit', $post)
                             ->style("user-select: auto");
                     }),
                 TD::make('action', "Действие")
