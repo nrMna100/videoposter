@@ -150,7 +150,7 @@ class PropertyEditScreen extends Screen
     {
         $color = $property->color()->firstOrNew();
         $data = $property->data()->firstOrNew();
-        $position = $property->data()->firstOrNew();
+        $position = $property->position()->firstOrNew();
 
         $color->property_id = $property->id;
         $data->property_id = $property->id;
