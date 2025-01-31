@@ -3,6 +3,7 @@
 namespace App\Orchid\Screens\Property;
 
 use App\Models\Property;
+use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Fields\Group;
@@ -10,6 +11,7 @@ use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Screen;
 use Orchid\Support\Color;
+use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 
 class PropertyEditScreen extends Screen
@@ -142,5 +144,22 @@ class PropertyEditScreen extends Screen
                         ->type(Color::BASIC)
                 ),
         ];
+    }
+
+    public function save(Property $property, Request $request):void
+    {
+        $color = $property->color()->firstOrNew();
+        $data = $property->data()->firstOrNew();
+        $position = $property->data()->firstOrNew();
+
+        $color->property_id = $property->id;
+        $data->property_id = $property->id;
+        $position->property_id = $property->id;
+
+        $color->fill($request->get('color'))->save();
+        $data->fill($request->get('data'))->save();
+        $position->fill($request->get('position'))->save();
+
+        Alert::success('Элемент успешно отредактирован');
     }
 }
