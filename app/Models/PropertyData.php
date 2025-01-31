@@ -5,16 +5,17 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Orchid\Screen\AsSource;
 
 class PropertyData extends Model
 {
-    use HasFactory;
+    use AsSource;
 
     protected $fillable = [
-        'font_size',
-        'border_radius',
         'property_id',
-        'post_id'
+        'font_size',
+        'rx',
+        'ry'
     ];
 
     public function property(): BelongsTo

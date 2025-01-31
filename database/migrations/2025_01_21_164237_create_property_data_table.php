@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('property_data', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('property_id');
-            $table->string('font_size')->nullable();
+            $table->integer('font_size')->nullable();
             $table->integer('rx')->nullable();
             $table->integer('ry')->nullable();
             $table->timestamps();

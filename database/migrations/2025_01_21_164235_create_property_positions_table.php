@@ -18,6 +18,7 @@ return new class extends Migration
             $table->integer('y1')->nullable();
             $table->integer('x2')->nullable();
             $table->integer('y2')->nullable();
+            $table->integer('gravity')->nullable();
             $table->timestamps();
         });
     }

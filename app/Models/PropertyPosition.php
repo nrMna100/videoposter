@@ -2,19 +2,21 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Orchid\Screen\AsSource;
 
 class PropertyPosition extends Model
 {
-    use HasFactory;
+    use AsSource;
 
     protected $fillable = [
-        'x',
-        'y',
-        'z',
-        'property_id'
+        'property_id',
+        'x1',
+        'x2',
+        'y1',
+        'y2',
+        'gravity',
     ];
 
     public function property(): BelongsTo

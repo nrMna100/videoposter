@@ -11,10 +11,10 @@ class PropertyColor extends Model
     use HasFactory;
 
     protected $fillable = [
+        'property_id',
         'bg_color',
-        'text_color',
         'border_color',
-        'property_id'
+        'font_color',
     ];
 
     public function property(): BelongsTo

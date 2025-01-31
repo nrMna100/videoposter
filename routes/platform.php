@@ -15,6 +15,7 @@ declare(strict_types=1);
     use App\Orchid\Screens\Post\PostMediaSelectScreen;
     use App\Orchid\Screens\Product\ProductEditScreen;
     use App\Orchid\Screens\Product\ProductListScreen;
+    use App\Orchid\Screens\Property\PropertyEditScreen;
     use App\Orchid\Screens\Role\RoleEditScreen;
     use App\Orchid\Screens\Role\RoleListScreen;
     use App\Orchid\Screens\Template\TemplateEditScreen;
@@ -84,6 +85,12 @@ declare(strict_types=1);
             ->parent('platform.main')
             ->push('Список постов', route('post.list')))
         ->name('post.list');
+
+    // Property -> Edit
+    Route::screen('/property/{property}/edit', PropertyEditScreen::class)
+        ->breadcrumbs(fn(Trail $trail, $property) => $trail
+            ->push('Редактирование элемента', route('property.edit', $property)))
+        ->name('property.edit');
 
     // Template -> Edit
     Route::screen('/template/{template}/edit', TemplateEditScreen::class)
