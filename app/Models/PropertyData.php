@@ -11,7 +11,6 @@ class PropertyData extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_data',
         'font_size',
         'border_radius',
         'property_id',

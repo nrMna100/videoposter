@@ -51,6 +51,7 @@ class TemplateEditScreen extends Screen
             Button::make('Сохранить')
                 ->icon('save')
                 ->method('saveTemplate'),
+            Button::make('Добавить элемент')
         ];
     }
 

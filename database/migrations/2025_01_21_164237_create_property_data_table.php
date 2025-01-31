@@ -13,10 +13,8 @@ return new class extends Migration
     {
         Schema::create('property_data', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('post_id');
             $table->unsignedBigInteger('property_id');
             $table->string('font_size')->nullable();
-            $table->string('text')->nullable();
             $table->integer('rx')->nullable();
             $table->integer('ry')->nullable();
             $table->timestamps();
