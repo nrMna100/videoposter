@@ -9,8 +9,12 @@ use App\Orchid\Fields\NamedGroup;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Actions\Link;
+use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Screen;
+use Orchid\Screen\Sight;
 use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 
@@ -27,6 +31,7 @@ class TemplateEditScreen extends Screen
     {
         return [
             'template' => $template,
+            'properties' => $template->properties()->sorted()->get()
         ];
     }
 
@@ -51,7 +56,10 @@ class TemplateEditScreen extends Screen
             Button::make('Сохранить')
                 ->icon('save')
                 ->method('saveTemplate'),
-            Button::make('Добавить элемент')
+            ModalToggle::make('Добавить элемент')
+                ->icon('plus-square')
+                ->method('addProperty')
+                ->modal('addPropertyModal')
         ];
     }
 
@@ -63,68 +71,51 @@ class TemplateEditScreen extends Screen
     public function layout(): iterable
     {
         return [
+            Layout::modal('addPropertyModal', [
+                Layout::rows([
+                    Input::make('property.name')
+                        ->title('Название'),
+                    Select::make('property.type')
+                        ->options([
+                            'image' => 'Картинка',
+                            'circle' => 'Круг',
+                            'rectangle' => 'Прямоугольник',
+                            'text' => 'Текст',
+                        ])
+                        ->title('Тип'),
+                    Input::make('property.order')
+                        ->min(0)
+                        ->title('Порядок')
+                        ->type('number'),
+                ])
+            ])
+                ->applyButton('Добавить')
+                ->title('Добавление элемента'),
+
             Layout::rows([
                 Input::make('template.name')
                     ->type('text')
                     ->required()
-                    ->title('Название'),
-                ...$this->getColorProperties()
+                    ->title('Название')
             ]),
+            Layout::sortable('properties', [
+                Sight::make('name')->render(fn($property) =>
+                    Link::make($property->name)
+                        ->icon('box-arrow-in-right')
+                        ->route('property.edit', $property)
+                ),
+            ])
         ];
     }
 
-    public function getColorProperties()
+    public function addProperty(Request $request):void
     {
-        $inputGroups = [];
-        $allColorsNames = [
-            [
-                'bg_color',
-                'Фон'
-            ],
-            [
-                'text_color',
-                'Текст'
-            ],
-            [
-                'border_color',
-                'Рамка'
-            ],
-        ];
+        $property = new Property();
+        $property->fill($request->get('property'));
+        $property->template_id = $this->template->id;
+        $property->save();
 
-        foreach ($this->template->properties as $property) {
-            $colorFields = [];
-
-            switch ($property->type->name) {
-                case 'text':
-                    $colorFields[] = $this->getColorFields($property, [$allColorsNames[1]]);
-                    break;
-                case 'circle':
-                    $colorFields[] = $this->getColorFields($property, [$allColorsNames[0], $allColorsNames[2]]);
-                    break;
-                case 'stroke':
-                    $colorFields[] = $this->getColorFields($property, [$allColorsNames[1]]);
-            }
-
-            $inputGroups[] = NamedGroup::make(array_merge(...$colorFields))->name($property->name);
-
-        }
-
-        return $inputGroups;
-    }
-
-    public function getColorFields(Property $property, array $necessaryColors): array
-    {
-        $colorFields = [];
-
-        foreach ($necessaryColors as $color) {
-            $colorFields[] = Input::make("template.properties.{$property->id}.colors.{$property->color->id}.$color[0]")
-                ->type('color')
-                ->title($color[1])
-                ->value($property->color[$color[0]])
-            ;
-        }
-
-        return $colorFields;
+        Alert::success('Элемент успешно добавлен');
     }
 
     public function saveTemplate(Template $template, Request $request): void

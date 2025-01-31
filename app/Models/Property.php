@@ -7,15 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Orchid\Filters\Filterable;
+use Orchid\Platform\Concerns\Sortable;
+use Orchid\Screen\AsSource;
 
 class Property extends Model
 {
-    use HasFactory;
+    use AsSource, Sortable;
 
     protected $fillable = [
         'name',
         'order',
-        'property_type_id',
+        'type',
         'template_id'
     ];
 
