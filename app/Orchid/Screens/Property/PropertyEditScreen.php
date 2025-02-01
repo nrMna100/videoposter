@@ -63,6 +63,20 @@ class PropertyEditScreen extends Screen
         return [
             Layout::block(Layout::rows([
                 Group::make([
+                    Input::make('property.name')
+                        ->required()
+                        ->title('Название'),
+                ])
+            ]))
+                ->title('Информация о цвете')
+                ->commands(
+                    Button::make('Сохранить')
+                        ->icon('save')
+                        ->method('save')
+                        ->type(Color::BASIC)
+                ),
+            Layout::block(Layout::rows([
+                Group::make([
                     Input::make('color.bg_color')
                         ->title('Цвет фона')
                         ->type('color'),
@@ -107,7 +121,7 @@ class PropertyEditScreen extends Screen
             Layout::block(Layout::rows([
                 Group::make([
                     Input::make('position.x1')
-                        ->min(1)
+                        ->min(0)
                         ->title('X1 координата')
                         ->type('number'),
                     Input::make('position.x2')
@@ -115,7 +129,7 @@ class PropertyEditScreen extends Screen
                         ->title('X2 координата')
                         ->type('number'),
                     Input::make('position.y1')
-                        ->min(1)
+                        ->min(0)
                         ->title('Y1 координата')
                         ->type('number'),
                     Input::make('position.y2')
@@ -159,6 +173,8 @@ class PropertyEditScreen extends Screen
         $color->fill($request->get('color'))->save();
         $data->fill($request->get('data'))->save();
         $position->fill($request->get('position'))->save();
+
+        $property->fill($request->get('property'))->save();
 
         Alert::success('Элемент успешно отредактирован');
     }

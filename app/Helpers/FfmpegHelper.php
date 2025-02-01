@@ -24,4 +24,17 @@
 
             Storage::delete($watermark_path);
         }
+
+        public function generatePost(string $path, string $watermark_path, string $directory): void
+        {
+            FFMpeg::open($path)
+                ->resize(1080, 1920)
+                ->addWatermark(function(WatermarkFactory $watermark) use($watermark_path) {
+                    $watermark->open($watermark_path);
+                })
+                ->export()
+                ->inFormat(new X264)
+                ->save($directory);
+            Storage::delete($watermark_path);
+        }
 	}

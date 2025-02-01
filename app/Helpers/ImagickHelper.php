@@ -3,6 +3,7 @@
 	namespace App\Helpers;
 
 	use App\Models\Country;
+    use App\Models\Post;
     use App\Models\Product;
     use Carbon\Carbon;
     use Illuminate\Support\Facades\Storage;
@@ -14,13 +15,11 @@
 
     class ImagickHelper
 	{
-        public $product;
-        public $attachment;
+        public Post $post;
 
-        public function __construct(Product $product, Attachment $attachment = null)
+        public function __construct(Post $post)
         {
-            $this->product = $product;
-            $this->attachment = $attachment;
+            $this->post = $post;
         }
 
         /**
@@ -232,6 +231,54 @@
                     $ffmpeg_helper = new FfmpegHelper();
                     $ffmpeg_helper->createPost($video_path, '/'.$image_path, $directory, $lang);
                 }
+            }
+        }
+
+        public function generatePost():void
+        {
+            $files = Storage::disk('public')->allFiles("post/{$this->post->id}/");
+            Storage::disk('public')->delete($files);
+
+            $media = $this->post->media()->first();
+
+            $render = new Imagick();
+            $render->setCompression(1);
+            $render->newImage(1080, 1920, new ImagickPixel('transparent'));
+            $render->setImageFormat('png');
+            $render->setAntiAlias(true);
+
+            if ($media->extension !== 'mp4') {
+                // Добавляем фон
+                $render_bg = new Imagick(Storage::disk('public')->path($media->physicalPath()));
+                $render_bg->scaleImage(1080, 1920);
+                $render->compositeImage($render_bg, Imagick::COMPOSITE_OVER, 0, 0);
+            }
+
+            foreach ($this->post->template()->first()->properties()->orderBy('order')->get() as $property) {
+                if ($property->type === 'text') {
+                    $layer = new ImagickDraw();
+                    $layer->setFillColor(new ImagickPixel($property->color()->first()?->font_color));
+                    $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                    $layer->setFontSize($property->data()->first()?->font_size);
+                    $layer->setGravity($property->position()->first()?->gravity);
+                    $render->annotateImage(
+                        $layer,
+                        $property->position()->first()?->x1,
+                        $property->position()->first()?->y1,
+                        0,
+                        $property->text()->where('post_id', $this->post->id)->first()?->text);
+                }
+            }
+
+            Storage::disk('public')->put("post/{$this->post->id}/render.png", $render);
+
+            if ($media->extension === 'mp4') {
+                $ffmpeg_helper = new FfmpegHelper();
+                $ffmpeg_helper->generatePost(
+                    'media/'.$media->original_name,
+                    "/post/{$this->post->id}/render.png",
+                    "/post/{$this->post->id}/render.mp4"
+                );
             }
         }
 	}
