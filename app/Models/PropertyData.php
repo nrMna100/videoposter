@@ -13,6 +13,7 @@ class PropertyData extends Model
 
     protected $fillable = [
         'property_id',
+        'border_width',
         'font_size',
         'rx',
         'ry'

@@ -9,8 +9,10 @@
     use Illuminate\Support\Facades\Storage;
     use Imagick;
     use ImagickDraw;
+    use ImagickDrawException;
     use ImagickException;
     use ImagickPixel;
+    use ImagickPixelException;
     use Orchid\Attachment\Models\Attachment;
 
     class ImagickHelper
@@ -234,6 +236,11 @@
             }
         }
 
+        /**
+         * @throws ImagickDrawException
+         * @throws ImagickPixelException
+         * @throws ImagickException
+         */
         public function generatePost():void
         {
             $files = Storage::disk('public')->allFiles("post/{$this->post->id}/");
@@ -258,6 +265,7 @@
                 if ($property->type === 'text') {
                     $layer = new ImagickDraw();
                     $layer->setFillColor(new ImagickPixel($property->color()->first()?->font_color));
+                    $layer->setFillOpacity($property->color()->first()?->font_opacity / 100);
                     $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
                     $layer->setFontSize($property->data()->first()?->font_size);
                     $layer->setGravity($property->position()->first()?->gravity);
@@ -267,6 +275,47 @@
                         $property->position()->first()?->y1,
                         0,
                         $property->text()->where('post_id', $this->post->id)->first()?->text);
+                }
+                if ($property->type === 'rectangle') {
+                    $layer = new ImagickDraw();
+                    // Цвет обводки
+                    if ($property->color()->first()?->bg_color) {
+                        $layer->setStrokeColor(new ImagickPixel($property->color()->first()?->bg_color));
+                    } else {
+                        $layer->setStrokeColor(new ImagickPixel('transparent'));
+                    }
+                    // Толщина обводки
+                    if ($property->data()->first()?->border_width) {
+                        $layer->setStrokeWidth($property->data()->first()?->border_width);
+                    } else {
+                        $layer->setStrokeWidth(0);
+                    }
+                    // Прозрачность обводки
+                    if ($property->color()->first()?->border_opacity) {
+                        $layer->setStrokeOpacity($property->color()->first()?->border_opacity / 100);
+                    } else {
+                        $layer->setStrokeOpacity(0);
+                    }
+                    // Цвет фона
+                    $layer->setFillColor(new ImagickPixel($property->color()->first()?->bg_color));
+                    // Прозрачность фона
+                    if ($property->color()->first()?->bg_opacity) {
+                        $layer->setFillOpacity($property->color()->first()?->bg_opacity / 100);
+                    } else {
+                        $layer->setFillOpacity(1);
+                    }
+                    // Точка отсчёта координат
+                    $layer->setGravity($property->position()->first()?->gravity);
+                    // Координаты
+                    $layer->roundRectangle(
+                        $property->position()->first()?->x1,
+                        $property->position()->first()?->y1,
+                        $property->position()->first()?->x2,
+                        $property->position()->first()?->y2,
+                        $property->data()->first()?->rx,
+                        $property->data()->first()?->ry
+                    );
+                    $render->drawImage($layer);
                 }
             }
 
