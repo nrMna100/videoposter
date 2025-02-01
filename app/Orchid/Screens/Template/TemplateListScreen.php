@@ -101,7 +101,7 @@ class TemplateListScreen extends Screen
     {
         $template = Template::create($request->get('template'));
 
-        return redirect()->route('platform.template.edit', $template->id);
+        return redirect()->route('template.edit', $template->id);
     }
 
     public function deleteTemplate(int $id): void
