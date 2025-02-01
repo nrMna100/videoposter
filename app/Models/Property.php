@@ -7,10 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Orchid\Filters\Filterable;
+use Orchid\Platform\Concerns\Sortable;
+use Orchid\Screen\AsSource;
 
 class Property extends Model
 {
-    use HasFactory;
+    use HasFactory, AsSource, Sortable;
 
     protected $fillable = [
         'name',
@@ -34,8 +37,13 @@ class Property extends Model
         return $this->hasOne(PropertyColor::class);
     }
 
-    public function data(): HasMany
+    public function data(): hasOne
     {
-        return $this->hasMany(PropertyData::class);
+        return $this->hasOne(PropertyData::class);
+    }
+
+    public function text(): hasMany
+    {
+        return $this->hasMany(PropertyText::class);
     }
 }

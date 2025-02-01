@@ -29,7 +29,7 @@ class Post extends Model
         return $this->belongsTo(Media::class);
     }
 
-    public function property_text()
+    public function property_texts()
     {
         return $this->hasMany(PropertyText::class);
     }

@@ -43,7 +43,7 @@ class PostEditMediaScreen extends Screen
      */
     public function name(): ?string
     {
-        return "Редактировать медиа для поста";
+        return $this->post->name ? "Редактировать медиа для поста «{$this->post->name}»" : "Добавить медиа для поста";
     }
 
     /**
@@ -153,6 +153,10 @@ class PostEditMediaScreen extends Screen
     {
         $this->post->update(["media_id" => $request->selected_media]);
 
-        return redirect()->route('post.create', $this->post->template->id);
+        if ($this->post->is_new) {
+            return redirect()->route('post.create', $this->post->template->id);
+        } else {
+            return redirect()->route('post.edit', $this->post->id);
+        }
     }
 }

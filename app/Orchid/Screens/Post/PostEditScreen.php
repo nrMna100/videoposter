@@ -3,11 +3,13 @@
 namespace App\Orchid\Screens\Post;
 
 use App\Models\Post;
-use App\Models\Property;
-use App\Orchid\Layouts\SelectTemplateListener;
+use App\Models\PropertyText;
 use Illuminate\Http\Request;
 use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Actions\Link;
+use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Screen;
+use Orchid\Screen\Sight;
 use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 
@@ -23,6 +25,7 @@ class PostEditScreen extends Screen
     {
         return [
             'post' => $post,
+            'property_texts' => $post->property_texts,
         ];
     }
 
@@ -33,7 +36,7 @@ class PostEditScreen extends Screen
      */
     public function name(): ?string
     {
-        return $this->post->exists ? "Редактировать пост «{$this->post->name}»" : "Создать посты";
+        return "Редактировать пост «{$this->post->name}»";
     }
 
     /**
@@ -57,31 +60,63 @@ class PostEditScreen extends Screen
      */
     public function layout(): iterable
     {
+        $templateFields = [
+            Input::make('post.name')
+                ->required()
+                ->max(255)
+                ->title('Название'),
+        ];
+
+        foreach ($this->post->property_texts as $property_text) {
+            $adjusted_property_text_id = $property_text->id - 1;
+            $templateFields[] = Input::make("property_texts.{$adjusted_property_text_id}.text")
+                ->required()
+                ->max(255)
+                ->title($property_text->property?->name)
+            ;
+        }
+
         return [
-            Layout::split([
-                SelectTemplateListener::class,
+            Layout::split([[
+                Layout::rows($templateFields),
+                Layout::legend('post', [
+                    Sight::make('media', 'Медиа')
+                        ->render(function ($post) {
+                            $result = "<div class='d-flex align-items-center'>";
+                            $result .= '<div class="me-2">';
+                            if ($post->media?->extension === 'mp4') {
+                                $result .= "<a href='{$post->media?->url()}' data-fancybox>";
+                                $result .= "<video src='{$post->media?->url()}' style='max-height: 150px'></video>";
+                            } else {
+                                $result .= "<a href='{$post->media?->url()}' data-fancybox>";
+                                $result .= "<img src='{$post->media?->url()}' style='max-height: 150px' alt='{$post->media?->name}'/>";
+                            }
+                            $result .= "</a>";
+                            $result .= "</div>";
+
+                            $result .= Link::make('Редактировать')
+                                ->route('post.edit.media', $post->id);
+
+                            $result .= "</div>";
+
+                            return $result;
+                        })
+                    ])
+                ]
             ])
         ];
     }
 
-    /* TODO */
-    public function savePost(Post $post, Request $request): void
+    public function savePost(Request $request): void
     {
-        $data = $request->get('post');
+        $this->post->update(["name" => $request->input('post.name')]);
 
-        $post->fill([
-            'name' => $data['name'],
-            'template_id' => $data['template_id']
-        ])->save();
+        foreach ($request->input('property_texts') as $id => $data) {
+            $real_property_text_id = $id + 1;
+            $propertyText = PropertyText::find($real_property_text_id);
 
-        if (isset($data['properties'])) {
-            foreach ($data['properties'] as $propertyId => $propertyData) {
-
-                $property = Property::find($propertyId);
-
-                if ($property) {
-
-                }
+            if ($propertyText->exists()) {
+                $propertyText->update(["text" => $data['text']]);
             }
         }
 
