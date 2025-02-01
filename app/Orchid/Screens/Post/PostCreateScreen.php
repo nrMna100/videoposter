@@ -155,7 +155,7 @@ class PostCreateScreen extends Screen
         $validatedData = $request->validate([
             'posts' => 'required|array',
             'posts.*.name' => 'required|string|max:255',
-            'posts.*.properties' => 'required|array',
+            'posts.*.properties' => 'array',
             'posts.*.properties.*' => 'required|string|max:255',
         ], [
             'posts.required' => 'Необходимо создать хотя бы один пост.',
@@ -166,6 +166,8 @@ class PostCreateScreen extends Screen
         ], $customPropertyAttributes );
 
         foreach ($validatedData['posts'] as $postId => $postData) {
+            if (!array_key_exists("properties", $postData)) continue;
+
             foreach ($postData["properties"] as $propertyId => $propertyValue) {
                 $propertyText = PropertyText::where('post_id', $postId)->where('property_id', $propertyId);
 
