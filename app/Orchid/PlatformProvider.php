@@ -8,7 +8,6 @@ use Orchid\Platform\Dashboard;
 use Orchid\Platform\ItemPermission;
 use Orchid\Platform\OrchidServiceProvider;
 use Orchid\Screen\Actions\Menu;
-use Orchid\Support\Color;
 
 class PlatformProvider extends OrchidServiceProvider
 {
@@ -34,6 +33,7 @@ class PlatformProvider extends OrchidServiceProvider
     public function menu(): array
     {
         return [
+            /*
             Menu::make('Get Started')
                 ->icon('bs.book')
                 ->title('Navigation')
@@ -50,6 +50,7 @@ class PlatformProvider extends OrchidServiceProvider
             Menu::make('Список тем')
                 ->icon('brush')
                 ->route('platform.theme.list'),
+            */
 
             Menu::make('Список медиафайлов')
                 ->icon('image')
@@ -89,6 +90,11 @@ class PlatformProvider extends OrchidServiceProvider
     public function permissions(): array
     {
         return [
+            ItemPermission::group('Доступ к экрану')
+                ->addPermission('media.list.view', 'Медиафайлы')
+                ->addPermission('post.list.view', 'Посты')
+                ->addPermission('template.list.view', 'Шаблоны')
+                ->addPermission('notification.list.view', 'Нотификации'),
             ItemPermission::group(__('System'))
                 ->addPermission('platform.systems.roles', __('Roles'))
                 ->addPermission('platform.systems.users', __('Users')),

@@ -7,6 +7,7 @@ use App\Orchid\Filters\TemplateFilter;
 use App\Orchid\Layouts\TemplateSelection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\Link;
@@ -44,6 +45,16 @@ class TemplateListScreen extends Screen
     public function name(): ?string
     {
         return 'Список шаблонов';
+    }
+
+    /**
+     * The permissions required to access this screen.
+     */
+    public function permission(): ?iterable
+    {
+        return [
+            'template.list.view',
+        ];
     }
 
     /**
