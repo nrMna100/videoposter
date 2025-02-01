@@ -265,7 +265,7 @@
                 if ($property->type === 'text') {
                     $layer = new ImagickDraw();
                     $layer->setFillColor(new ImagickPixel($property->color()->first()?->font_color));
-                    $layer->setFillOpacity($property->color()->first()?->font_opacity / 100);
+                    $layer->setFillOpacity($property->color()->first()?->font_transparency / 100);
                     $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
                     $layer->setFontSize($property->data()->first()?->font_size);
                     $layer->setGravity($property->position()->first()?->gravity);
@@ -291,16 +291,16 @@
                         $layer->setStrokeWidth(0);
                     }
                     // Прозрачность обводки
-                    if ($property->color()->first()?->border_opacity) {
-                        $layer->setStrokeOpacity($property->color()->first()?->border_opacity / 100);
+                    if ($property->color()->first()?->border_transparency) {
+                        $layer->setStrokeOpacity($property->color()->first()?->border_transparency / 100);
                     } else {
                         $layer->setStrokeOpacity(0);
                     }
                     // Цвет фона
                     $layer->setFillColor(new ImagickPixel($property->color()->first()?->bg_color));
                     // Прозрачность фона
-                    if ($property->color()->first()?->bg_opacity) {
-                        $layer->setFillOpacity($property->color()->first()?->bg_opacity / 100);
+                    if ($property->color()->first()?->bg_transparency) {
+                        $layer->setFillOpacity($property->color()->first()?->bg_transparency / 100);
                     } else {
                         $layer->setFillOpacity(1);
                     }
