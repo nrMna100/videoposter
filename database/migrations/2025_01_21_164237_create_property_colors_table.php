@@ -15,8 +15,11 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('property_id');
             $table->string('bg_color')->nullable();
+            $table->integer('bg_transparency')->nullable();
             $table->string('border_color')->nullable();
+            $table->integer('border_transparency')->nullable();
             $table->string('font_color')->nullable();
+            $table->integer('font_transparency')->nullable();
             $table->timestamps();
         });
     }

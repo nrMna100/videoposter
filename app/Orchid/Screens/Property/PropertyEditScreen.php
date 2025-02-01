@@ -63,6 +63,20 @@ class PropertyEditScreen extends Screen
         return [
             Layout::block(Layout::rows([
                 Group::make([
+                    Input::make('property.name')
+                        ->required()
+                        ->title('Название'),
+                ])
+            ]))
+                ->title('Информация о цвете')
+                ->commands(
+                    Button::make('Сохранить')
+                        ->icon('save')
+                        ->method('save')
+                        ->type(Color::BASIC)
+                ),
+            Layout::block(Layout::rows([
+                Group::make([
                     Input::make('color.bg_color')
                         ->title('Цвет фона')
                         ->type('color'),
@@ -72,9 +86,27 @@ class PropertyEditScreen extends Screen
                     Input::make('color.font_color')
                         ->title('Цвет текста')
                         ->type('color'),
-                    ])
+                    ]),
+                Group::make([
+                    Input::make('color.bg_transparency')
+                        ->min(0)
+                        ->max(100)
+                        ->title('Прозрачность фона')
+                        ->type('number'),
+                    Input::make('color.border_transparency')
+                        ->min(0)
+                        ->max(100)
+                        ->title('Прозрачность обводки')
+                        ->type('number'),
+                    Input::make('color.font_transparency')
+                        ->min(0)
+                        ->max(100)
+                        ->title('Прозрачность текста')
+                        ->type('number'),
+                ])
             ]))
                 ->title('Информация о цвете')
+                ->description('Прозрачность: <br>0 - полностью прозрачный <br>100 - полностью НЕпрозрачный')
                 ->commands(
                     Button::make('Сохранить')
                         ->icon('save')
@@ -86,6 +118,10 @@ class PropertyEditScreen extends Screen
                     Input::make('data.font_size')
                         ->min(1)
                         ->title('Размер текста')
+                        ->type('number'),
+                    Input::make('data.border_width')
+                        ->min(0)
+                        ->title('Толщина обводки')
                         ->type('number'),
                     Input::make('data.rx')
                         ->min(0)
@@ -107,16 +143,16 @@ class PropertyEditScreen extends Screen
             Layout::block(Layout::rows([
                 Group::make([
                     Input::make('position.x1')
-                        ->min(1)
+                        ->min(0)
                         ->title('X1 координата')
+                        ->type('number'),
+                    Input::make('position.y1')
+                        ->min(0)
+                        ->title('Y1 координата')
                         ->type('number'),
                     Input::make('position.x2')
                         ->min(0)
                         ->title('X2 координата')
-                        ->type('number'),
-                    Input::make('position.y1')
-                        ->min(1)
-                        ->title('Y1 координата')
                         ->type('number'),
                     Input::make('position.y2')
                         ->min(0)
@@ -135,8 +171,10 @@ class PropertyEditScreen extends Screen
                         8 => 'Низ центр',
                         9 => 'Низ право'
                     ])
+                    ->title('Нулевая точка координат')
             ]))
                 ->title('Информация о позиции')
+                ->description('x1y1 - верхний левый угол <br>x2y2 - нижний правый угол')
                 ->commands(
                     Button::make('Сохранить')
                         ->icon('save')
@@ -159,6 +197,8 @@ class PropertyEditScreen extends Screen
         $color->fill($request->get('color'))->save();
         $data->fill($request->get('data'))->save();
         $position->fill($request->get('position'))->save();
+
+        $property->fill($request->get('property'))->save();
 
         Alert::success('Элемент успешно отредактирован');
     }

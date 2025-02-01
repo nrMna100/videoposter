@@ -53,6 +53,16 @@ class MediaListScreen extends Screen
     }
 
     /**
+     * The permissions required to access this screen.
+     */
+    public function permission(): ?iterable
+    {
+        return [
+            'media.list.view',
+        ];
+    }
+
+    /**
      * The screen's action buttons.
      *
      * @return Action[]

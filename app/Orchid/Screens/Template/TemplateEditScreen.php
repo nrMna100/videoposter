@@ -100,17 +100,18 @@ class TemplateEditScreen extends Screen
                 ]),
                 Layout::sortable('properties', [
                     Sight::make('name')->render(fn($property) =>
-                    Link::make($property->name)
-                        ->icon('box-arrow-in-right')
-                        ->route('property.edit', $property)
-                    ),
+                        Link::make($property->name)
+                            ->icon('box-arrow-in-right')
+                            ->route('property.edit', $property)
+                            ->style('text-decoration: none'),
+                        ),
                     Sight::make('type')->render(fn($property) =>
-                    match ($property->type) {
-                        'image' => 'Картинка',
-                        'circle' => 'Круг',
-                        'rectangle' => 'Прямоугольник',
-                        'text' => 'Текст',
-                    }
+                        match ($property->type) {
+                            'image' => 'Картинка',
+                            'circle' => 'Круг',
+                            'rectangle' => 'Прямоугольник',
+                            'text' => 'Текст',
+                        }
                     )
                 ])
             ])->ratio('30/70'),

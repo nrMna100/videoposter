@@ -2,9 +2,12 @@
 
 namespace App\Orchid\Screens\Post;
 
+use App\Helpers\ImagickHelper;
 use App\Models\Post;
+use App\Models\Property;
 use App\Models\PropertyText;
 use Illuminate\Http\Request;
+use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Fields\Input;
@@ -16,6 +19,8 @@ use Orchid\Support\Facades\Layout;
 class PostEditScreen extends Screen
 {
     public $post;
+    public $properties;
+
     /**
      * Fetch data to be displayed on the screen.
      *
@@ -25,7 +30,9 @@ class PostEditScreen extends Screen
     {
         return [
             'post' => $post,
-            'property_texts' => $post->property_texts,
+            'properties' => Property::where('type', 'text')
+                ->where('template_id', $post->template_id)
+                ->orderBy('order')->get(),
         ];
     }
 
@@ -42,11 +49,14 @@ class PostEditScreen extends Screen
     /**
      * The screen's action buttons.
      *
-     * @return \Orchid\Screen\Action[]
+     * @return Action[]
      */
     public function commandBar(): iterable
     {
         return [
+            Button::make('Сгенерировать')
+                ->icon('cpu')
+                ->method('generatePost'),
             Button::make('Сохранить')
                 ->icon('save')
                 ->method('savePost')
@@ -56,68 +66,73 @@ class PostEditScreen extends Screen
     /**
      * The screen's layout elements.
      *
-     * @return \Orchid\Screen\Layout[]|string[]
+     * @return Layout[]|string[]
      */
     public function layout(): iterable
     {
-        $templateFields = [
+        $fields = [
             Input::make('post.name')
                 ->required()
                 ->max(255)
                 ->title('Название'),
         ];
-
-        foreach ($this->post->property_texts as $property_text) {
-            $adjusted_property_text_id = $property_text->id - 1;
-            $templateFields[] = Input::make("property_texts.{$adjusted_property_text_id}.text")
+        foreach ($this->properties as $property) {
+            $fields[] = Input::make('property.' . $property->id)
                 ->required()
                 ->max(255)
-                ->title($property_text->property?->name)
+                ->title($property->name)
+                ->value($property->text()->where('post_id', $this->post->id)->first()?->text)
             ;
         }
 
         return [
-            Layout::split([[
-                Layout::rows($templateFields),
-                Layout::legend('post', [
-                    Sight::make('media', 'Медиа')
-                        ->render(function ($post) {
-                            $result = "<div class='d-flex align-items-center'>";
-                            $result .= '<div class="me-2">';
-                            if ($post->media?->extension === 'mp4') {
-                                $result .= "<a href='{$post->media?->url()}' data-fancybox>";
-                                $result .= "<video src='{$post->media?->url()}' style='max-height: 150px'></video>";
-                            } else {
-                                $result .= "<a href='{$post->media?->url()}' data-fancybox>";
-                                $result .= "<img src='{$post->media?->url()}' style='max-height: 150px' alt='{$post->media?->name}'/>";
-                            }
-                            $result .= "</a>";
-                            $result .= "</div>";
+            Layout::split([
+                [
+                    Layout::rows($fields),
+                    Layout::legend('post', [
+                        Sight::make('media', 'Медиафайл')
+                            ->render(function ($post) {
+                                $result = '<div class="p-3">';
+                                if ($post->media?->extension === 'mp4') {
+                                    $result .= "<a href='{$post->media?->url()}' data-fancybox>";
+                                    $result .= "<video src='{$post->media?->url()}' style='max-height: 150px'></video>";
+                                } else {
+                                    $result .= "<a href='{$post->media?->url()}' data-fancybox>";
+                                    $result .= "<img src='{$post->media?->url()}' style='max-height: 150px' alt='{$post->media?->name}'/>";
+                                }
+                                $result .= "</a>";
+                                $result .= "</div>";
 
-                            $result .= Link::make('Редактировать')
-                                ->route('post.edit.media', $post->id);
+                                $result .= Link::make('Редактировать')
+                                    ->route('post.edit.media', $post->id);
 
-                            $result .= "</div>";
-
-                            return $result;
-                        })
-                    ])
-                ]
+                                return $result;
+                            })
+                        ])
+                ],
+                Layout::view('post.render')
             ])
         ];
     }
 
+    public function generatePost(Post $post):void
+    {
+        $imagick_helper = new ImagickHelper($post);
+        $imagick_helper->generatePost();
+    }
+
     public function savePost(Request $request): void
     {
-        $this->post->update(["name" => $request->input('post.name')]);
+        $this->post->update($request->get('post'));
 
-        foreach ($request->input('property_texts') as $id => $data) {
-            $real_property_text_id = $id + 1;
-            $propertyText = PropertyText::find($real_property_text_id);
-
-            if ($propertyText->exists()) {
-                $propertyText->update(["text" => $data['text']]);
-            }
+        foreach ($request->get('property') as $id => $text) {
+            $propertyText = PropertyText::where('property_id', $id)
+                ->where('post_id', $this->post->id)
+                ->firstOrNew();
+            $propertyText->post_id = $this->post->id;
+            $propertyText->property_id = $id;
+            $propertyText->text = $text;
+            $propertyText->save();
         }
 
         Alert::success('Пост успешно обновлён');

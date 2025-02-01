@@ -13,8 +13,11 @@ class PropertyColor extends Model
     protected $fillable = [
         'property_id',
         'bg_color',
+        'bg_transparency',
         'border_color',
+        'border_transparency',
         'font_color',
+        'font_transparency',
     ];
 
     public function property(): BelongsTo

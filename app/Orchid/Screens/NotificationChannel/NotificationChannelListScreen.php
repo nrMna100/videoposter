@@ -43,6 +43,16 @@ class NotificationChannelListScreen extends Screen
     }
 
     /**
+     * The permissions required to access this screen.
+     */
+    public function permission(): ?iterable
+    {
+        return [
+            'notification.list.view',
+        ];
+    }
+
+    /**
      * The screen's action buttons.
      *
      * @return Action[]
@@ -73,14 +83,8 @@ class NotificationChannelListScreen extends Screen
                         ->title('Активность'),
                     Input::make('channel.name')
                         ->title('Название'),
-                    Select::make('channel.processor')
-                        ->title('Обработчик')
-                        ->options([
-                            'email'     => 'E-mail',
-                            'telegram'  => 'Telegram',
-                        ]),
                     Input::make('channel.contact')
-                        ->title('Контакт')
+                        ->title('ID группы в телеграм')
                 ]),
             ])
                 ->async('asyncGetNotificationChannel')
@@ -92,18 +96,8 @@ class NotificationChannelListScreen extends Screen
                     ->usingComponent(Boolean::class)
                     ->width('50'),
                 TD::make('name', 'Название')
-                    ->render(function ($channel) {
-                        if ($channel->processor === 'email') {
-                            return  $channel->name . ' <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope-fill" viewBox="0 0 16 16">
-							  <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/>
-							</svg>';
-                        }
-                        return $channel->name . ' <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-send-fill" viewBox="0 0 16 16">
-						  <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/>
-						</svg>';
-                    })
-                    ->width(200),
-                TD::make('contact', 'Контакт'),
+                    ->width(300),
+                TD::make('contact', 'ID группы'),
                 TD::make('actions', 'Действия')
                     ->render(function ($channel) {
                         $actions[] = ModalToggle::make('Отредактировать')
@@ -150,21 +144,25 @@ class NotificationChannelListScreen extends Screen
 
     public function addOrEditNotificationChannel(Request $request):void
     {
-        if ($request->id) {
-            $channel = NotificationChannel::find($request->id);
-            $channel->fill($request->channel)->save();
+        if ($request->get('id')) {
+            $channel = NotificationChannel::find($request->get('id'));
+            $channel->fill($request->get('channel'))->save();
+
             Alert::success('Канал уведомлений о заказе успешно обновлён');
-        }
-        else {
-            NotificationChannel::create($request->channel);
+        } else {
+            $data = $request->get('channel');
+            $data['processor'] = 'telegram';
+            NotificationChannel::create($data);
+
             Alert::success('Канал уведомлений о заказе успешно добавлен');
         }
     }
 
     public function deleteNotificationChannel(Request $request):void
     {
-        if ($request->id) {
-            NotificationChannel::find($request->id)->delete();
+        if ($request->get('id')) {
+            NotificationChannel::find($request->get('id'))->delete();
+
             Alert::success('Канал уведомлений о заказе успешно удалён');
         }
     }

@@ -36,16 +36,9 @@ declare(strict_types=1);
     |
     */
 
-    // Main
-    Route::screen('/main', PlatformScreen::class)
-        ->breadcrumbs(fn(Trail $trail) => $trail
-            ->push(' Главная', route('platform.main')))
-        ->name('platform.main');
-
     // Media list
     Route::screen('/media/list', MediaListScreen::class)
         ->breadcrumbs(fn(Trail $trail) => $trail
-            ->parent('platform.main')
             ->push('Список медиафайлов', route('media.list')))
         ->name('media.list');
 
@@ -80,7 +73,6 @@ declare(strict_types=1);
     // Post -> List
     Route::screen('/post/list', PostListScreen::class)
         ->breadcrumbs(fn(Trail $trail) => $trail
-            ->parent('platform.main')
             ->push('Список постов', route('post.list')))
         ->name('post.list');
 
@@ -100,7 +92,6 @@ declare(strict_types=1);
     // Template -> List
     Route::screen('/template/list', TemplateListScreen::class)
         ->breadcrumbs(fn(Trail $trail) => $trail
-            ->parent('platform.main')
             ->push('Список шаблонов', route('template.list')))
         ->name('template.list');
 
@@ -108,6 +99,12 @@ declare(strict_types=1);
 
 
 
+/*
+// Main
+Route::screen('/main', PlatformScreen::class)
+    ->breadcrumbs(fn(Trail $trail) => $trail
+        ->push(' Главная', route('platform.main')))
+    ->name('platform.main');
 
 // Country list
 Route::screen('/country/list', CountryListScreen::class)
@@ -136,11 +133,11 @@ Route::screen('/theme/list', ThemeListScreen::class)
         ->parent('platform.index')
         ->push('Список тем', route('platform.theme.list')))
     ->name('platform.theme.list');
+*/
 
 // Notification channel list
 Route::screen('/notification/channels/list', NotificationChannelListScreen::class)
     ->breadcrumbs(fn(Trail $trail) => $trail
-        ->parent('platform.index')
         ->push('Каналы уведомлений', route('platform.notification.channels')))
     ->name('platform.notification.channels');
 
@@ -148,7 +145,6 @@ Route::screen('/notification/channels/list', NotificationChannelListScreen::clas
 Route::screen('profile', UserProfileScreen::class)
     ->name('platform.profile')
     ->breadcrumbs(fn(Trail $trail) => $trail
-        ->parent('platform.index')
         ->push(__('Profile'), route('platform.profile')));
 
 // Platform > System > Users > User
@@ -169,7 +165,6 @@ Route::screen('users/create', UserEditScreen::class)
 Route::screen('users', UserListScreen::class)
     ->name('platform.systems.users')
     ->breadcrumbs(fn(Trail $trail) => $trail
-        ->parent('platform.index')
         ->push(__('Users'), route('platform.systems.users')));
 
 // Platform > System > Roles > Role
@@ -190,5 +185,4 @@ Route::screen('roles/create', RoleEditScreen::class)
 Route::screen('roles', RoleListScreen::class)
     ->name('platform.systems.roles')
     ->breadcrumbs(fn(Trail $trail) => $trail
-        ->parent('platform.index')
         ->push(__('Roles'), route('platform.systems.roles')));
