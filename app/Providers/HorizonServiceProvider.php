@@ -29,7 +29,9 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
     {
         Gate::define('viewHorizon', function ($user) {
             return in_array($user->email, [
-                //
+                'nr@dk.agency',
+                'md@dk.agency',
+                'isvsergeev@ya.ru'
             ]);
         });
     }
