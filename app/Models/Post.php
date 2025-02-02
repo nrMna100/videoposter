@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 use Orchid\Filters\Filterable;
 use Orchid\Screen\AsSource;
 
@@ -16,11 +17,24 @@ class Post extends Model
         'template_id',
         'media_id',
         'is_new',
+        'render_path',
+        'render_type'
     ];
 
     public function media(): BelongsTo
     {
         return $this->belongsTo(Media::class);
+    }
+
+    public function renderUrl():?string
+    {
+        $disk = Storage::disk('public');
+
+        if ($this->render_path !== null && $disk->exists($this->render_path)) {
+            return $disk->url($this->render_path);
+        }
+
+        return null;
     }
 
     public function template(): BelongsTo

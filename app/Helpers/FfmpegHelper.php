@@ -2,6 +2,7 @@
 
 	namespace App\Helpers;
 
+    use App\Models\Post;
     use Carbon\Carbon;
     use FFMpeg\Format\Video\X264;
     use Illuminate\Support\Facades\Storage;
@@ -25,7 +26,7 @@
             Storage::delete($watermark_path);
         }
 
-        public function generatePost(string $path, string $watermark_path, string $directory): void
+        public function generatePost(Post $post, string $path, string $watermark_path, string $directory): void
         {
             FFMpeg::open($path)
                 ->resize(1080, 1920)
@@ -36,5 +37,8 @@
                 ->inFormat(new X264)
                 ->save($directory);
             Storage::delete($watermark_path);
+            $post->render_path = $directory;
+            $post->render_type = 'video';
+            $post->save();
         }
 	}

@@ -262,19 +262,15 @@
             }
 
             foreach ($this->post->template()->first()->properties()->orderBy('order')->get() as $property) {
-                if ($property->type === 'text') {
-                    $layer = new ImagickDraw();
-                    $layer->setFillColor(new ImagickPixel($property->color()->first()?->font_color));
-                    $layer->setFillOpacity($property->color()->first()?->font_transparency / 100);
-                    $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
-                    $layer->setFontSize($property->data()->first()?->font_size);
-                    $layer->setGravity($property->position()->first()?->gravity);
-                    $render->annotateImage(
-                        $layer,
-                        $property->position()->first()?->x1,
-                        $property->position()->first()?->y1,
-                        0,
-                        $property->text()->where('post_id', $this->post->id)->first()?->text);
+                if ($property->type === 'image') {
+                    $image = $property->attachments()->first();
+                    if ($image) {
+                        $layer = new Imagick(Storage::disk('public')->path($image->physicalPath()));
+                        $render->compositeImage($layer,
+                            Imagick::COMPOSITE_OVER,
+                            $property->position()->first()?->x1,
+                            $property->position()->first()?->y1);
+                    }
                 }
                 if ($property->type === 'rectangle') {
                     $layer = new ImagickDraw();
@@ -317,16 +313,35 @@
                     );
                     $render->drawImage($layer);
                 }
+                if ($property->type === 'text') {
+                    $layer = new ImagickDraw();
+                    $layer->setFillColor(new ImagickPixel($property->color()->first()?->font_color));
+                    $layer->setFillOpacity($property->color()->first()?->font_transparency / 100);
+                    $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                    $layer->setFontSize($property->data()->first()?->font_size);
+                    $layer->setGravity($property->position()->first()?->gravity);
+                    $render->annotateImage(
+                        $layer,
+                        $property->position()->first()?->x1,
+                        $property->position()->first()?->y1,
+                        0,
+                        $property->text()->where('post_id', $this->post->id)->first()?->text);
+                }
             }
 
-            Storage::disk('public')->put("post/{$this->post->id}/render.png", $render);
+            $time = Carbon::now()->getTimestamp();
+            Storage::disk('public')->put("post/{$this->post->id}/{$time}.png", $render);
+            $this->post->render_path = "post/{$this->post->id}/{$time}.png";
+            $this->post->render_type = 'image';
+            $this->post->save();
 
             if ($media->extension === 'mp4') {
                 $ffmpeg_helper = new FfmpegHelper();
                 $ffmpeg_helper->generatePost(
+                    $this->post,
                     'media/'.$media->original_name,
-                    "/post/{$this->post->id}/render.png",
-                    "/post/{$this->post->id}/render.mp4"
+                    $this->post->render_path,
+                    "/post/{$this->post->id}/{$time}.mp4"
                 );
             }
         }

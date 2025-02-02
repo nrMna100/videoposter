@@ -9,6 +9,7 @@ use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Select;
+use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Screen;
 use Orchid\Support\Color;
 use Orchid\Support\Facades\Alert;
@@ -25,6 +26,8 @@ class PropertyEditScreen extends Screen
      */
     public function query(Property $property): iterable
     {
+        $property->load('attachments');
+
         return [
             'property' => $property,
             'color' => $property->color()->first(),
@@ -68,7 +71,17 @@ class PropertyEditScreen extends Screen
                         ->title('Название'),
                 ])
             ]))
-                ->title('Информация о цвете')
+                ->title('Общая информация')
+                ->commands(
+                    Button::make('Сохранить')
+                        ->icon('save')
+                        ->method('save')
+                        ->type(Color::BASIC)
+                ),
+            Layout::block(Layout::rows([
+                Upload::make('property.attachments')
+            ]))
+                ->title('Информация о картинке')
                 ->commands(
                     Button::make('Сохранить')
                         ->icon('save')
@@ -199,6 +212,9 @@ class PropertyEditScreen extends Screen
         $position->fill($request->get('position'))->save();
 
         $property->fill($request->get('property'))->save();
+        $property->attachments()->syncWithoutDetaching(
+            $request->input('property.attachments', [])
+        );
 
         Alert::success('Элемент успешно отредактирован');
     }

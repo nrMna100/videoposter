@@ -80,7 +80,7 @@ class TemplateEditScreen extends Screen
                     Select::make('property.type')
                         ->options([
                             'image' => 'Картинка',
-                            'circle' => 'Круг',
+                            //'circle' => 'Круг',
                             'rectangle' => 'Прямоугольник',
                             'text' => 'Текст',
                         ])

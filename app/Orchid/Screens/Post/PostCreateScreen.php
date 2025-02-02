@@ -2,6 +2,7 @@
 
 namespace App\Orchid\Screens\Post;
 
+use App\Jobs\GeneratePost;
 use App\Models\Post;
 use App\Models\PropertyText;
 use App\Models\Template;
@@ -182,11 +183,13 @@ class PostCreateScreen extends Screen
                 }
             }
 
-            $post =  Post::find($postId);
+            $post = Post::find($postId);
             $post->update([
                 "name" => $postData["name"],
                 "is_new" => false
             ]);
+
+            GeneratePost::dispatch($post)->onQueue('generation');
         }
 
         Alert::success("Посты успешно сгенерированы.");

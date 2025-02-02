@@ -106,23 +106,11 @@ class PostListScreen extends Screen
                     ->align(TD::ALIGN_RIGHT)
                     ->render(function ($post) {
                         $buttons = [];
-                        if (
-                            Storage::disk('public')->exists("/post/{$post->id}/render.png") ||
-                            Storage::disk('public')->exists("/post/{$post->id}/render.mp4")
-                        ) {
-                            $host = app()->env === 'local' ? 'http://localhost:8000' : 'https://videoposter.dk.agency';
-                            if (Storage::disk('public')->exists("/post/{$post->id}/render.png")) {
-                                $link = $host . '/storage/post/' . $post->id . '/render.png';
-                                $type = 'photo';
-                            } else {
-                                $link = $host . '/storage/post/' . $post->id . '/render.mp4';
-                                $type = 'video';
-                            }
-
+                        if ($post->renderUrl()) {
                             $tag = '<div class="form-group mb-0">';
-                            $tag .= '<a href=' . $link . ' class="btn btn-link icon-link" data-fancybox>';
+                            $tag .= '<a href=' . $post->renderUrl() . ' class="btn btn-link icon-link" data-fancybox>';
                             $tag .= '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="overflow-visible" viewBox="0 0 16 16" role="img" id="field-prosmotret-2477167270f9f1103949ac23ec2851c6dcea399b" path="file-play" componentname="orchid-icon"><path d="M6 10.117V5.883a.5.5 0 0 1 .757-.429l3.528 2.117a.5.5 0 0 1 0 .858l-3.528 2.117a.5.5 0 0 1-.757-.43z"></path><path d="M4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm0 1h8a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1"></path></svg>';
-                            $tag .= 'Просмотреть';
+                            $tag .= 'Посмотреть';
                             $tag .= '</a></div>';
 
                             $buttons[] = $tag;
@@ -131,8 +119,8 @@ class PostListScreen extends Screen
                                 ->icon('send')
                                 ->confirm("Вы уверены, что хотите оправить пост «{$post->name}» в Telegram?")
                                 ->method('sendPostToTelegram', [
-                                    'type' => $type,
-                                    'url' => $link,
+                                    'type' => $post->render_type,
+                                    'url' => $post->renderUrl(),
                                 ]);
                         }
 
@@ -170,7 +158,7 @@ class PostListScreen extends Screen
     public function sendPostToTelegram(string $type, string $url):void
     {
         $tg_helper = new TelegramHelper();
-        $type === 'photo' ? $tg_helper->sendPhoto($url) : $tg_helper->sendVideo($url);
+        $type === 'image' ? $tg_helper->sendPhoto($url) : $tg_helper->sendVideo($url);
 
         Alert::success('Пост успешно опубликован');
     }
