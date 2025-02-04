@@ -112,6 +112,14 @@ class TemplateEditScreen extends Screen
                             'rectangle' => 'Прямоугольник',
                             'text' => 'Текст',
                         }
+                    ),
+                    Sight::make('id')->render(fn($property) =>
+                        Button::make('Удалить')
+                            ->icon('trash')
+                            ->method('deleteProperty')
+                            ->parameters([
+                                'id' => $property->id,
+                            ])->style('text-decoration: none'),
                     )
                 ])
             ])->ratio('30/70'),
@@ -126,6 +134,13 @@ class TemplateEditScreen extends Screen
         $property->save();
 
         Alert::success('Элемент успешно добавлен');
+    }
+
+    public function deleteProperty(Request $request):void
+    {
+        Property::find($request->get('id'))->delete();
+
+        Alert::success('Элемент успешно удалён');
     }
 
     public function saveTemplate(Template $template, Request $request): void

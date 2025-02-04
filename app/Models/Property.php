@@ -22,6 +22,20 @@ class Property extends Model
         'template_id',
     ];
 
+
+    /**
+     * @return bool|null
+     */
+    public function delete(): ?bool
+    {
+        $this->position()->delete();
+        $this->color()->delete();
+        $this->data()->delete();
+        $this->text()->delete();
+
+        return parent::delete();
+    }
+
     public function template(): BelongsTo
     {
         return $this->belongsTo(Template::class);
