@@ -4,6 +4,7 @@ namespace App\Orchid\Screens\Property;
 
 use App\Models\Property;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redirect;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Fields\Group;
@@ -197,8 +198,24 @@ class PropertyEditScreen extends Screen
         ];
     }
 
-    public function save(Property $property, Request $request):void
+    public function save(Property $property, Request $request)
     {
+
+        if ($request->get('position')) {
+            $position = $request->get('position');
+
+            if (isset($position['x1']) && isset($position['x2']) && $position['x2'] < $position['x1']) {
+                Alert::error('Координата x1 должна быть меньше x2');
+
+                return Redirect::back()->withInput($request->all());
+            }
+            if (isset($position['y1']) && isset($position['y2']) && $position['y2'] < $position['y1']) {
+                Alert::error('Координата y1 должна быть меньше y2');
+
+                return Redirect::back()->withInput($request->all());
+            }
+        }
+
         $color = $property->color()->firstOrNew();
         $data = $property->data()->firstOrNew();
         $position = $property->position()->firstOrNew();
