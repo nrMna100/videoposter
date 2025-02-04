@@ -240,22 +240,31 @@ class MediaListScreen extends Screen
     public function addMedia(Request $request): void
     {
         if ($request->file('media')) {
-            foreach ($request->file('media') as $file) {
-                $file_name = Str::slug(explode('.' . $file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
-                Storage::putFileAs('media/', $file, $file_name . '.' . $file->getClientOriginalExtension());
+            $count = 0;
 
-                Media::create([
-                    'name' => $file_name,
-                    'original_name' => $file_name . '.' . $file->getClientOriginalExtension(),
-                    'mime' => $file->getClientMimeType(),
-                    'extension' => $file->getClientOriginalExtension(),
-                    'size' => $file->getSize(),
-                    'path' => 'media/',
-                    'hash' => md5_file($file->getRealPath()),
-                ]);
+            foreach ($request->file('media') as $file) {
+                if (in_array($file->getClientOriginalExtension(), ['jpg', 'jpeg', 'png', 'webp', 'mp4'])) {
+                    $file_name = Str::slug(explode('.' . $file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
+                    Storage::putFileAs('media/', $file, $file_name . '.' . $file->getClientOriginalExtension());
+
+                    Media::create([
+                        'name' => $file_name,
+                        'original_name' => $file_name . '.' . $file->getClientOriginalExtension(),
+                        'mime' => $file->getClientMimeType(),
+                        'extension' => $file->getClientOriginalExtension(),
+                        'size' => $file->getSize(),
+                        'path' => 'media/',
+                        'hash' => md5_file($file->getRealPath()),
+                    ]);
+                    $count++;
+                }
             }
 
-            Alert::success('Медиафайлы успешно загружены');
+            if ($count) {
+                Alert::success('Медиафайлов успешно загружено: ' . $count);
+            } else {
+                Alert::warning('Медиафайлов успешно загружено: ' . $count);
+            }
         }
     }
 
