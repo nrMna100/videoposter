@@ -26,8 +26,8 @@ class PostEditMediaScreen extends Screen
      */
     public function query(Post $post): iterable
     {
-        $photos = Media::filters([MediaTagFilter::class])->where('extension', '!=', 'mp4')->get();
-        $videos = Media::filters([MediaTagFilter::class])->where('extension', 'mp4')->get();
+        $photos = Media::filters([MediaTagFilter::class])->where('extension', '!=', 'mp4')->paginate(10);
+        $videos = Media::filters([MediaTagFilter::class])->where('extension', 'mp4')->paginate(10);
 
         return [
             'post' => $post,
