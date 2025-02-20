@@ -33,8 +33,8 @@ class MediaListScreen extends Screen
      */
     public function query(): iterable
     {
-        $photos = Media::filters([MediaTagFilter::class])->where('extension', '!=', 'mp4')->get();
-        $videos = Media::filters([MediaTagFilter::class])->where('extension', 'mp4')->get();
+        $photos = Media::filters([MediaTagFilter::class])->where('extension', '!=', 'mp4')->paginate(10);
+        $videos = Media::filters([MediaTagFilter::class])->where('extension', 'mp4')->paginate(10);
 
         return [
             'photos' => $photos,
