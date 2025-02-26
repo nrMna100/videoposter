@@ -58,8 +58,8 @@
                     if ($image) {
                         $layer = new Imagick(Storage::disk('public')->path($image->physicalPath()));
                         // Поворот
-                        if ($property->data()->first()?->rotate) {
-                            $layer->rotateImage(new ImagickPixel('transparent'), $property->data()->first()?->rotate);
+                        if ($property->data()->first()?->rotation) {
+                            $layer->rotateImage(new ImagickPixel('transparent'), $property->data()->first()?->rotation);
                         }
                         $render->compositeImage($layer,
                             Imagick::COMPOSITE_OVER,
@@ -109,8 +109,8 @@
                         : $layer->rectangle($x1, $y1, $x2, $y2);
 
                     // Поворот
-                    if ($property->data()->first()?->rotate) {
-                        $layer->rotate($property->data()->first()?->rotate);
+                    if ($property->data()->first()?->rotation) {
+                        $layer->rotate($property->data()->first()?->rotation);
                     }
 
                     $render->drawImage($layer);
@@ -122,8 +122,8 @@
                     $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
                     $layer->setFontSize($property->data()->first()?->font_size);
                     $layer->setGravity($property->position()->first()?->gravity);
-                    if ($property->data()->first()?->rotate) {
-                        $layer->rotate($property->data()->first()?->rotate);
+                    if ($property->data()->first()?->rotation) {
+                        $layer->rotate($property->data()->first()?->rotation);
                     }
                     $render->annotateImage(
                         $layer,
