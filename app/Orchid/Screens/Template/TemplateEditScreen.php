@@ -95,6 +95,14 @@ class TemplateEditScreen extends Screen
                         ->type('text')
                         ->required()
                         ->title('Название'),
+                    Input::make('template.width')
+                        ->min(0)
+                        ->type('number')
+                        ->title('Ширина'),
+                    Input::make('template.height')
+                        ->min(0)
+                        ->type('number')
+                        ->title('Высота'),
                     Upload::make('template.attachments')
                         ->title('Превью')
                 ]),

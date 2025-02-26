@@ -15,6 +15,8 @@ class Template extends Model
 
     protected $fillable = [
         'name',
+        'width',
+        'height',
     ];
 
     public function posts(): hasMany

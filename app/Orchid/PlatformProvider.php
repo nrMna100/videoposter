@@ -33,25 +33,6 @@ class PlatformProvider extends OrchidServiceProvider
     public function menu(): array
     {
         return [
-            /*
-            Menu::make('Get Started')
-                ->icon('bs.book')
-                ->title('Navigation')
-                ->route(config('platform.index')),
-
-            Menu::make('Список стран')
-                ->icon('list-columns-reverse')
-                ->route('platform.country.list'),
-
-            Menu::make('Список туров')
-                ->icon('list-stars')
-                ->route('platform.product.list'),
-
-            Menu::make('Список тем')
-                ->icon('brush')
-                ->route('platform.theme.list'),
-            */
-
             Menu::make('Список медиафайлов')
                 ->icon('image')
                 ->route('media.list'),

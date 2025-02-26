@@ -11,25 +11,10 @@
 
     class FfmpegHelper
 	{
-        public function createPost(string $video_path, string $watermark_path, string $directory, string $lang) {
-            $postfix = Carbon::now()->timestamp;
-
-            FFMpeg::open($video_path)
-                ->resize(540, 960)
-                ->addWatermark(function(WatermarkFactory $watermark) use($watermark_path) {
-                    $watermark->open($watermark_path);
-                })
-                ->export()
-                ->inFormat(new X264)
-                ->save("{$directory}post_{$lang}_{$postfix}.mp4");
-
-            Storage::delete($watermark_path);
-        }
-
-        public function generatePost(Post $post, string $path, string $watermark_path, string $directory): void
+        public function generatePost(Post $post, string $path, string $watermark_path, string $directory, int $width = 1080, int $height = 1920): void
         {
             FFMpeg::open($path)
-                ->resize(1080, 1920)
+                ->resize($width, $height)
                 ->addWatermark(function(WatermarkFactory $watermark) use($watermark_path) {
                     $watermark->open($watermark_path);
                 })

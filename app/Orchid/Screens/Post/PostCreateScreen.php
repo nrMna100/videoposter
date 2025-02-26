@@ -56,6 +56,9 @@ class PostCreateScreen extends Screen
             Link::make('Добавить')
                 ->icon('plus-square')
                 ->route('post.add.media', $this->template),
+            Button::make('Сохранить')
+                ->icon('save')
+                ->method('savePosts'),
             Button::make('Сгенерировать')
                 ->icon('arrow-repeat')
                 ->method('generatePosts')
@@ -91,7 +94,7 @@ class PostCreateScreen extends Screen
 
                         return $result;
                     })->width(190),
-                TD::make('name', "Название")
+                TD::make('name', 'Название')
                     ->width(300)
                     ->render(function ($post) {
                         return Input::make("posts[{$post->id}][name]")
@@ -107,16 +110,16 @@ class PostCreateScreen extends Screen
                         $propertyText = PropertyText::where('post_id', $post->id)->where('property_id', $propertyId)->first();
 
                         return Input::make("posts[{$post->id}][properties][{$propertyId}]")
-                            ->value($propertyText?->name);
+                            ->value($propertyText?->text);
                     })
                     ->width(300);
             }
 
-            $templateFields[] = TD::make('actions', "Действия")
+            $templateFields[] = TD::make('actions', 'Действия')
                 ->render(function ($post) {
                     return Button::make('Удалить')
                         ->icon('trash')
-                        ->confirm("Вы уверены, что хотите удалить пост?")
+                        ->confirm('Вы уверены, что хотите удалить пост?')
                         ->method('deleteRecord', [
                             'id' => $post->id,
                         ]);
@@ -135,9 +138,9 @@ class PostCreateScreen extends Screen
         $post = Post::find($id);
         if ($post) {
             $post->delete();
-            Alert::success("Пост был успешно удален.");
+            Alert::success('Пост был успешно удален.');
         } else {
-            Alert::error("Пост не найден.");
+            Alert::error('Пост не найден.');
         }
     }
 
@@ -167,31 +170,81 @@ class PostCreateScreen extends Screen
         ], $customPropertyAttributes );
 
         foreach ($validatedData['posts'] as $postId => $postData) {
-            if (!array_key_exists("properties", $postData)) continue;
+            if (!array_key_exists('properties', $postData)) continue;
 
-            foreach ($postData["properties"] as $propertyId => $propertyValue) {
+            foreach ($postData['properties'] as $propertyId => $propertyValue) {
                 $propertyText = PropertyText::where('post_id', $postId)->where('property_id', $propertyId);
 
                 if ($propertyText->exists()) {
-                    $propertyText->update(["text" => $propertyValue]);
+                    $propertyText->update(['text' => $propertyValue]);
                 } else {
                     PropertyText::create([
-                        "post_id" => $postId,
-                        "property_id" => $propertyId,
-                        "text" => $propertyValue,
+                        'post_id' => $postId,
+                        'property_id' => $propertyId,
+                        'text' => $propertyValue,
                     ]);
                 }
             }
 
             $post = Post::find($postId);
             $post->update([
-                "name" => $postData["name"],
-                "is_new" => false
+                'name' => $postData['name'],
+                'is_new' => false
             ]);
 
             GeneratePost::dispatch($post)->onQueue('generation');
         }
 
-        Alert::success("Посты успешно сгенерированы.");
+        Alert::success('Посты успешно сгенерированы.');
+    }
+
+    public function savePosts(Request $request):void
+    {
+        $properties = $this->template->properties->pluck('name', 'id')->toArray();
+        $customPropertyAttributes = [
+            'posts' => 'Посты',
+            'posts.*.name' => 'Название поста',
+        ];
+
+        $validatedData = $request->validate([
+            'posts' => 'required|array',
+            'posts.*.name' => 'nullable|string|max:255',
+            'posts.*.properties' => 'array',
+        ], [
+            'posts.required' => 'Необходимо создать хотя бы один пост.',
+        ], $customPropertyAttributes );
+
+        foreach ($validatedData as $propertyId => $propertyName) {
+            $customPropertyAttributes["posts.*.properties.$propertyId"] = $propertyName;
+        }
+
+        foreach ($validatedData['posts'] as $postId => $postData) {
+            if (!array_key_exists('properties', $postData)) continue;
+
+            foreach ($postData['properties'] as $propertyId => $propertyValue) {
+                if ($propertyValue) {
+                    $propertyText = PropertyText::where('post_id', $postId)->where('property_id', $propertyId);
+
+                    if ($propertyText->exists()) {
+                        $propertyText->update(['text' => $propertyValue]);
+                    } else {
+                        PropertyText::create([
+                            'post_id' => $postId,
+                            'property_id' => $propertyId,
+                            'text' => $propertyValue,
+                        ]);
+                    }
+                }
+            }
+
+            if (isset($postData['name'])) {
+                $post = Post::find($postId);
+                $post->update([
+                    'name' => $postData['name']
+                ]);
+            }
+        }
+
+        Alert::success('Посты успешно сохранены.');
     }
 }
