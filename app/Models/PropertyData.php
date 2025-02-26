@@ -16,7 +16,8 @@ class PropertyData extends Model
         'border_width',
         'font_size',
         'rx',
-        'ry'
+        'ry',
+        'rotation'
     ];
 
     public function property(): BelongsTo

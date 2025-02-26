@@ -137,6 +137,13 @@ class PropertyEditScreen extends Screen
                         ->min(0)
                         ->title('Толщина обводки')
                         ->type('number'),
+                    Input::make('data.rotation')
+                        ->min(0)
+                        ->max(360)
+                        ->title('Радиус поворота')
+                        ->type('number'),
+                ]),
+                Group::make([
                     Input::make('data.rx')
                         ->min(0)
                         ->title('X радиус обводки')

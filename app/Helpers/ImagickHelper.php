@@ -57,6 +57,10 @@
                     $image = $property->attachments()->first();
                     if ($image) {
                         $layer = new Imagick(Storage::disk('public')->path($image->physicalPath()));
+                        // Поворот
+                        if ($property->data()->first()?->rotate) {
+                            $layer->rotateImage(new ImagickPixel('transparent'), $property->data()->first()?->rotate);
+                        }
                         $render->compositeImage($layer,
                             Imagick::COMPOSITE_OVER,
                             $property->position()->first()?->x1,
@@ -94,14 +98,21 @@
                     // Точка отсчёта координат
                     $layer->setGravity($property->position()->first()?->gravity);
                     // Координаты
-                    $x1 = $property->position()->first()?->x1 ?? 0;
-                    $y1 = $property->position()->first()?->y1 ?? 0;
-                    $x2 = $property->position()->first()?->x2 ?? 0;
-                    $y2 = $property->position()->first()?->y2 ?? 0;
-                    $rx = $property->data()->first()?->rx ?? 1;
-                    $ry = $property->data()->first()?->rx ?? 1;
+                    $x1 = $property->position()->first()?->x1;
+                    $y1 = $property->position()->first()?->y1;
+                    $x2 = $property->position()->first()?->x2;
+                    $y2 = $property->position()->first()?->y2;
+                    $rx = $property->data()->first()?->rx;
+                    $ry = $property->data()->first()?->rx;
+                    ($rx && $ry)
+                        ? $layer->roundRectangle($x1, $y1, $x2, $y2, $rx, $ry)
+                        : $layer->rectangle($x1, $y1, $x2, $y2);
 
-                    $layer->roundRectangle($x1, $y1, $x2, $y2, $rx, $ry);
+                    // Поворот
+                    if ($property->data()->first()?->rotate) {
+                        $layer->rotate($property->data()->first()?->rotate);
+                    }
+
                     $render->drawImage($layer);
                 }
                 if ($property->type === 'text') {
@@ -111,6 +122,9 @@
                     $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
                     $layer->setFontSize($property->data()->first()?->font_size);
                     $layer->setGravity($property->position()->first()?->gravity);
+                    if ($property->data()->first()?->rotate) {
+                        $layer->rotate($property->data()->first()?->rotate);
+                    }
                     $render->annotateImage(
                         $layer,
                         $property->position()->first()?->x1,
