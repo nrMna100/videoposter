@@ -94,14 +94,14 @@
                     // Точка отсчёта координат
                     $layer->setGravity($property->position()->first()?->gravity);
                     // Координаты
-                    $layer->roundRectangle(
-                        $property->position()->first()?->x1,
-                        $property->position()->first()?->y1,
-                        $property->position()->first()?->x2,
-                        $property->position()->first()?->y2,
-                        $property->data()->first()?->rx,
-                        $property->data()->first()?->ry
-                    );
+                    $x1 = $property->position()->first()?->x1 ?? 0;
+                    $y1 = $property->position()->first()?->y1 ?? 0;
+                    $x2 = $property->position()->first()?->x2 ?? 0;
+                    $y2 = $property->position()->first()?->y2 ?? 0;
+                    $rx = $property->data()->first()?->rx ?? 0;
+                    $ry = $property->data()->first()?->rx ?? 0;
+
+                    $layer->roundRectangle($x1, $y1, $x2, $y2, $rx, $ry);
                     $render->drawImage($layer);
                 }
                 if ($property->type === 'text') {
