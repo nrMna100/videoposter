@@ -98,8 +98,8 @@
                     $y1 = $property->position()->first()?->y1 ?? 0;
                     $x2 = $property->position()->first()?->x2 ?? 0;
                     $y2 = $property->position()->first()?->y2 ?? 0;
-                    $rx = $property->data()->first()?->rx ?? 0;
-                    $ry = $property->data()->first()?->rx ?? 0;
+                    $rx = $property->data()->first()?->rx ?? 1;
+                    $ry = $property->data()->first()?->rx ?? 1;
 
                     $layer->roundRectangle($x1, $y1, $x2, $y2, $rx, $ry);
                     $render->drawImage($layer);
