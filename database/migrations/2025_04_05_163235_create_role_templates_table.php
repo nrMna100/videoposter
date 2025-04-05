@@ -14,8 +14,6 @@ return new class extends Migration
         Schema::create('role_templates', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->unsignedBigInteger('role_id');
-            $table->unsignedBigInteger('template_id');
             $table->foreignId('role_id')->nullable()->constrained('roles')->onDelete('cascade');
             $table->foreignId('template_id')->nullable()->constrained('templates')->onDelete('cascade');
         });
