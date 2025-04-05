@@ -2,14 +2,18 @@
 
 namespace App\Orchid\Screens\Template;
 
+use App\Models\NotificationChannel;
 use App\Models\Property;
 use App\Models\Template;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
+use Orchid\Platform\Models\Role;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Relation;
 use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Screen;
@@ -28,11 +32,11 @@ class TemplateEditScreen extends Screen
      */
     public function query(Template $template): iterable
     {
-
         $template->load('attachments');
 
         return [
             'template' => $template,
+            'roles' => $template->roles()->get(),
             'properties' => $template->properties()->sorted()->get()
         ];
     }
@@ -69,6 +73,7 @@ class TemplateEditScreen extends Screen
      * The screen's layout elements.
      *
      * @return Layout[]|string[]
+     * @throws BindingResolutionException
      */
     public function layout(): iterable
     {
@@ -103,6 +108,14 @@ class TemplateEditScreen extends Screen
                         ->min(0)
                         ->type('number')
                         ->title('Высота'),
+                    Relation::make('roles')
+                        ->fromModel(Role::class, 'name', 'id')
+                        ->multiple()
+                        ->title('Доступ'),
+                    Relation::make('template.notification_channel_id')
+                        ->allowEmpty()
+                        ->fromModel(NotificationChannel::class, 'name', 'id')
+                        ->title('Канал уведомлений'),
                     Upload::make('template.attachments')
                         ->title('Превью')
                 ]),
@@ -153,6 +166,17 @@ class TemplateEditScreen extends Screen
 
     public function saveTemplate(Template $template, Request $request): void
     {
+        if ($request->get('roles') && is_array($request->get('roles'))) {
+            $roles = [];
+            foreach ($request->get('roles') as $role) {
+                $roles[] = $role;
+            }
+
+            $template->roles()->sync($roles);
+        } else {
+            $template->roles()->sync([]);
+        }
+
         $template->fill($request->get('template'))->save();
 
         $template->attachments()->syncWithoutDetaching(

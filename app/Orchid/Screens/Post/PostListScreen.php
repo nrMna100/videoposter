@@ -4,6 +4,8 @@ namespace App\Orchid\Screens\Post;
 
 use App\Helpers\TelegramHelper;
 use App\Models\Post;
+use App\Models\Role;
+use App\Models\RoleTemplate;
 use App\Models\Template;
 use App\Orchid\Filters\PostFilter;
 use Illuminate\Contracts\Container\BindingResolutionException;
@@ -17,6 +19,7 @@ use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Relation;
+use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Screen;
 use Orchid\Screen\TD;
 use Orchid\Support\Facades\Alert;
@@ -31,8 +34,14 @@ class PostListScreen extends Screen
      */
     public function query(): iterable
     {
+        $available_templates = Role::find(auth()->user()->getRoles()->first()->id)
+            ->templates()
+            ->pluck('template_id')
+            ->toArray();
+
         return [
             'created_posts' => Post::where('is_new', false)
+                ->whereIn('template_id', $available_templates)
                 ->filters([PostFilter::class])
                 ->defaultSort('updated_at', 'DESC')
                 ->paginate(20)
@@ -85,9 +94,9 @@ class PostListScreen extends Screen
         return [
             Layout::modal('modal', [
                 Layout::rows([
-                    Relation::make('template')
-                        ->fromModel(Template::class, 'name')
-                        ->title('Выберите шаблон')
+                    Select::make('template')
+                        ->options($this->getAvailableTemplates())
+                        ->title('Шаблон')
                         ->required(),
                 ])
             ])
@@ -119,6 +128,7 @@ class PostListScreen extends Screen
                                 ->icon('send')
                                 ->confirm("Вы уверены, что хотите оправить пост «{$post->name}» в Telegram?")
                                 ->method('sendPostToTelegram', [
+                                    'channel' => $post->template()->first()?->notificationChannel()->first()?->contact,
                                     'type' => $post->render_type,
                                     'url' => $post->renderUrl(),
                                 ]);
@@ -155,11 +165,32 @@ class PostListScreen extends Screen
         }
     }
 
-    public function sendPostToTelegram(string $type, string $url):void
+    public function getAvailableTemplates(): array
     {
-        $tg_helper = new TelegramHelper();
-        $type === 'image' ? $tg_helper->sendPhoto($url) : $tg_helper->sendVideo($url);
+        $role_id = auth()->user()->getRoles()->first()?->id;
+        $template_ids = $role_id
+            ? RoleTemplate::where('role_id', $role_id)?->pluck('template_id')->toArray()
+            : [];
+        $templates = $template_ids
+            ? Template::whereIn('id', $template_ids)->select('id', 'name')->get()
+            : [];
+        $tmps = [];
+        foreach ($templates as $template) {
+            $tmps[$template->id] = $template->name;
+        }
 
-        Alert::success('Пост успешно опубликован');
+        return $tmps;
+    }
+
+    public function sendPostToTelegram(string $type, string $url, string $channel = null):void
+    {
+        if ($channel) {
+            $tg_helper = new TelegramHelper();
+            $type === 'image' ? $tg_helper->sendPhoto($url) : $tg_helper->sendVideo($url);
+
+            Alert::success('Пост успешно опубликован');
+        } else {
+            Alert::error('Ошибка, пост не опубликован, т.к. канал для публикаций не настроен');
+        }
     }
 }
