@@ -34,7 +34,7 @@ class PostListScreen extends Screen
      */
     public function query(): iterable
     {
-        $available_templates = Role::find(auth()->user()->getRoles()->first()->id)
+        $available_templates = Role::find(auth()->user()->getRoles()->first()?->id)
             ->templates()
             ->pluck('template_id')
             ->toArray();
