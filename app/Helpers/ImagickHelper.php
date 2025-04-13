@@ -47,9 +47,21 @@
 
             if ($media->extension !== 'mp4') {
                 // Добавляем фон
+                $x1 = $this->post->media_x1 ?? 0;
+                $x2 = $this->post->media_x2 ?? $width ?? 0;
+                $y1 = $this->post->media_y1 ?? 0;
+                $y2 = $this->post->media_y2 ?? $height ?? 0;
+                $gravity = $this->post->media_gravity ?? 0;
+
                 $render_bg = new Imagick(Storage::disk('public')->path($media->physicalPath()));
-                $render_bg->scaleImage($width, $height);
-                $render->compositeImage($render_bg, Imagick::COMPOSITE_OVER, 0, 0);
+                $render_bg->setGravity($gravity);
+                $render_bg->scaleImage($x2 - $x1, $y2 - $y1);
+                $render->compositeImage(
+                    $render_bg,
+                    Imagick::COMPOSITE_OVER,
+                    $x1,
+                    $y1
+                );
             }
 
             foreach ($template->properties()->orderBy('order')->get() as $property) {

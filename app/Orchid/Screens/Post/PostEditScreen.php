@@ -10,7 +10,9 @@ use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\Link;
+use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Screen;
 use Orchid\Screen\Sight;
 use Orchid\Support\Facades\Alert;
@@ -90,7 +92,7 @@ class PostEditScreen extends Screen
                 [
                     Layout::rows($fields),
                     Layout::legend('post', [
-                        Sight::make('media', 'Медиафайл')
+                        Sight::make('media', '')
                             ->render(function ($post) {
                                 $result = '<div class="p-3">';
                                 if ($post->media?->extension === 'mp4') {
@@ -107,8 +109,41 @@ class PostEditScreen extends Screen
                                     ->route('post.edit.media', $post->id);
 
                                 return $result;
-                            })
-                        ])
+                            }),
+                        ])->title('Медиафайл'),
+                    Layout::rows([
+                        Group::make([
+                            Input::make('post.media_x1')
+                                ->min(0)
+                                ->title('X1 координата')
+                                ->type('number'),
+                            Input::make('post.media_y1')
+                                ->min(0)
+                                ->title('Y1 координата')
+                                ->type('number'),
+                            Input::make('post.media_x2')
+                                ->min(0)
+                                ->title('X2 координата')
+                                ->type('number'),
+                            Input::make('post.media_y2')
+                                ->min(0)
+                                ->title('Y2 координата')
+                                ->type('number'),
+                        ]),
+                        Select::make('post.media_gravity')
+                            ->options([
+                                1 => 'Верх лево',
+                                2 => 'Верх центр',
+                                3 => 'Верх право',
+                                4 => 'Лево центр',
+                                5 => 'Центр',
+                                6 => 'Право центр',
+                                7 => 'Низ лево',
+                                8 => 'Низ центр',
+                                9 => 'Низ право'
+                            ])
+                            ->title('Нулевая точка координат')
+                    ])->title('Информация о позиции медиафайла')
                 ],
                 Layout::view('post.render')
             ])

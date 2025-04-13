@@ -16,6 +16,11 @@ class Post extends Model
         'name',
         'template_id',
         'media_id',
+        'media_x1',
+        'media_x2',
+        'media_y1',
+        'media_y2',
+        'media_gravity',
         'is_new',
         'render_path',
         'render_type'
