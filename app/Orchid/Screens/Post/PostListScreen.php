@@ -123,7 +123,9 @@ class PostListScreen extends Screen
                 TD::make('name', 'Создан')
                     ->render(function ($post) {
                         return $post->created_at->format('d.m.Y');
-                    })->alignRight(),
+                    })
+                    ->alignRight()
+                    ->width(10),
                 TD::make('action', "Действие")
                     ->align(TD::ALIGN_RIGHT)
                     ->render(function ($post) {
