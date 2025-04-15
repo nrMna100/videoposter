@@ -3,6 +3,7 @@
 namespace App\Orchid\Layouts;
 
 use App\Orchid\Filters\PostFilter;
+use App\Orchid\Filters\PostTemplateFilter;
 use Orchid\Filters\Filter;
 use Orchid\Screen\Layouts\Selection;
 
@@ -14,7 +15,8 @@ class PostSelection extends Selection
     public function filters(): iterable
     {
         return [
-            PostFilter::class
+            PostFilter::class,
+            PostTemplateFilter::class,
         ];
     }
 }

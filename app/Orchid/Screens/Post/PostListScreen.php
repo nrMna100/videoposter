@@ -116,6 +116,14 @@ class PostListScreen extends Screen
                             ->route('post.edit', $post)
                             ->style("user-select: auto");
                     }),
+                TD::make('name', 'Шаблон')
+                    ->render(function ($post) {
+                        return $post->template()?->name;
+                    })->alignRight(),
+                TD::make('name', 'Создан')
+                    ->render(function ($post) {
+                        return $post->created_at->format('d.m.Y');
+                    })->alignRight(),
                 TD::make('action', "Действие")
                     ->align(TD::ALIGN_RIGHT)
                     ->render(function ($post) {
