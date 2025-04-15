@@ -9,12 +9,14 @@
 	{
         private array $channels;
 
-        public function __construct()
+        public function __construct(string $channel = null)
         {
-            $this->channels = NotificationChannel::where('processor', 'telegram')
-                ->where('is_available', true)
-                ->pluck('contact')
-                ->toArray();
+            $this->channels = $channel
+                ? [$channel]
+                : NotificationChannel::where('processor', 'telegram')
+                    ->where('is_available', true)
+                    ->pluck('contact')
+                    ->toArray();
         }
 
         /**

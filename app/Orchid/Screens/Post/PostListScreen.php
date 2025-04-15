@@ -209,7 +209,7 @@ class PostListScreen extends Screen
     public function sendPostToTelegram(string $type, string $url, string $channel = null):void
     {
         if ($channel) {
-            $tg_helper = new TelegramHelper();
+            $tg_helper = new TelegramHelper($channel);
             $type === 'image' ? $tg_helper->sendPhoto($url) : $tg_helper->sendVideo($url);
 
             Alert::success('Пост успешно опубликован');
