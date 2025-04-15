@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\RoleTemplate;
 use App\Models\Template;
 use App\Orchid\Filters\PostFilter;
+use App\Orchid\Filters\PostTemplateFilter;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,7 +48,7 @@ class PostListScreen extends Screen
         return [
             'created_posts' => Post::where('is_new', false)
                 ->whereIn('template_id', $available_templates)
-                ->filters([PostFilter::class])
+                ->filters([PostFilter::class, PostTemplateFilter::class])
                 ->defaultSort('updated_at', 'DESC')
                 ->paginate(20)
         ];
