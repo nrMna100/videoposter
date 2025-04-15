@@ -118,7 +118,7 @@ class PostListScreen extends Screen
                     }),
                 TD::make('name', 'Шаблон')
                     ->render(function ($post) {
-                        return $post->template()?->name;
+                        return $post->template()->first()?->name;
                     })->alignRight(),
                 TD::make('name', 'Создан')
                     ->render(function ($post) {
