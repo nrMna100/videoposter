@@ -5,10 +5,11 @@
 	use App\Models\Role;
     use App\Models\Template;
     use Illuminate\Database\Eloquent\Builder;
+    use Orchid\Filters\Filter;
     use Orchid\Screen\Field;
     use Orchid\Screen\Fields\Select;
 
-    class PostTemplateFilter
+    class PostTemplateFilter extends Filter
 	{
         /**
          * The displayable name of the filter.
