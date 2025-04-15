@@ -34,10 +34,15 @@ class PostListScreen extends Screen
      */
     public function query(): iterable
     {
-        $available_templates = Role::find(auth()->user()->getRoles()->first()?->id)
-            ->templates()
-            ->pluck('template_id')
-            ->toArray();
+        $available_templates = [];
+        foreach (auth()->user()->getRoles() as $role) {
+            $tmps = Role::find($role->id)
+                ->templates()
+                ->pluck('template_id')
+                ->toArray();
+
+            $available_templates = array_merge($available_templates, $tmps);
+        }
 
         return [
             'created_posts' => Post::where('is_new', false)
@@ -167,10 +172,18 @@ class PostListScreen extends Screen
 
     public function getAvailableTemplates(): array
     {
-        $role_id = auth()->user()->getRoles()->first()?->id;
-        $template_ids = $role_id
-            ? RoleTemplate::where('role_id', $role_id)?->pluck('template_id')->toArray()
-            : [];
+        $template_ids = [];
+        foreach (auth()->user()->getRoles() as $role) {
+            $templates_arr = Role::find($role->id)
+                ->templates()
+                ->pluck('template_id')
+                ->toArray();
+
+            if (sizeof($templates_arr) > 0) {
+                $template_ids = array_merge($template_ids, $templates_arr);
+            }
+        }
+
         $templates = $template_ids
             ? Template::whereIn('id', $template_ids)->select('id', 'name')->get()
             : [];
