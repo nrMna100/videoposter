@@ -90,7 +90,7 @@
                             $layer,
                             Imagick::COMPOSITE_OVER,
                             $x1,
-                            $x2
+                            $y1
                         );
                     }
                 }
