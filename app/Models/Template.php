@@ -20,7 +20,13 @@ class Template extends Model
         'name',
         'width',
         'height',
-        'notification_channel_id'
+        'notification_channel_id',
+        'media_x1',
+        'media_x2',
+        'media_y1',
+        'media_y2',
+        'media_gravity',
+        'media_index'
     ];
 
     public function posts(): hasMany

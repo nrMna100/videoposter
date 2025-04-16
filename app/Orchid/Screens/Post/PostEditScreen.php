@@ -110,40 +110,7 @@ class PostEditScreen extends Screen
 
                                 return $result;
                             }),
-                        ])->title('Медиафайл'),
-                    Layout::rows([
-                        Group::make([
-                            Input::make('post.media_x1')
-                                ->min(0)
-                                ->title('X1 координата')
-                                ->type('number'),
-                            Input::make('post.media_y1')
-                                ->min(0)
-                                ->title('Y1 координата')
-                                ->type('number'),
-                            Input::make('post.media_x2')
-                                ->min(0)
-                                ->title('X2 координата')
-                                ->type('number'),
-                            Input::make('post.media_y2')
-                                ->min(0)
-                                ->title('Y2 координата')
-                                ->type('number'),
-                        ]),
-                        Select::make('post.media_gravity')
-                            ->options([
-                                1 => 'Верх лево',
-                                2 => 'Верх центр',
-                                3 => 'Верх право',
-                                4 => 'Лево центр',
-                                5 => 'Центр',
-                                6 => 'Право центр',
-                                7 => 'Низ лево',
-                                8 => 'Низ центр',
-                                9 => 'Низ право'
-                            ])
-                            ->title('Нулевая точка координат')
-                    ])->title('Информация о позиции медиафайла')
+                        ])->title('Медиафайл')
                 ],
                 Layout::view('post.render')
             ])

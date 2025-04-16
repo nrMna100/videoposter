@@ -12,6 +12,7 @@ use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
+use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Relation;
 use Orchid\Screen\Fields\Select;
@@ -108,6 +109,45 @@ class TemplateEditScreen extends Screen
                         ->min(0)
                         ->type('number')
                         ->title('Высота'),
+                    Group::make([
+                        Input::make('template.media_x1')
+                            ->min(0)
+                            ->title('X1 координата')
+                            ->type('number'),
+                        Input::make('template.media_y1')
+                            ->min(0)
+                            ->title('Y1 координата')
+                            ->type('number'),
+                    ]),
+                    Group::make([
+                        Input::make('template.media_x2')
+                            ->min(0)
+                            ->title('X2 координата')
+                            ->type('number'),
+                        Input::make('template.media_y2')
+                            ->min(0)
+                            ->title('Y2 координата')
+                            ->type('number'),
+                    ]),
+                    Group::make([
+                        Select::make('template.media_gravity')
+                            ->options([
+                                1 => 'Верх лево',
+                                2 => 'Верх центр',
+                                3 => 'Верх право',
+                                4 => 'Лево центр',
+                                5 => 'Центр',
+                                6 => 'Право центр',
+                                7 => 'Низ лево',
+                                8 => 'Низ центр',
+                                9 => 'Низ право'
+                            ])
+                            ->title('Нулевая точка координат'),
+                        Input::make('template.media_index')
+                            ->min(0)
+                            ->title('Позиция слоя')
+                            ->type('number'),
+                    ]),
                     Relation::make('roles')
                         ->fromModel(Role::class, 'name', 'id')
                         ->multiple()
