@@ -81,8 +81,8 @@
                         $x2 = $property->position()->first()?->x2 ?? 1;
                         $y1 = $property->position()->first()?->y1 ?? 0;
                         $y2 = $property->position()->first()?->y2 ?? 1;
-                        $columns = $x2 > $x1 ? $x2 - $x1 : 0;
-                        $rows = $y2 > $y1 ? $y2 - $y1 : 0;
+                        $columns = $x2 > $x1 ? $x2 - $x1 : 1;
+                        $rows = $y2 > $y1 ? $y2 - $y1 : 1;
                         $gravity = $template->media_gravity ?? 0;
                         $render->setGravity($gravity);
                         $render->scaleImage($columns, $rows);
