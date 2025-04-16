@@ -55,7 +55,7 @@
                     $x2 = $template->media_x2 ?? $width ?? 0;
                     $y1 = $template->media_y1 ?? 0;
                     $y2 = $template->media_y2 ?? $height ?? 0;
-                    $gravity = $template->media_gravity ?? 0;
+                    $gravity = $template->media_gravity ?? 1;
 
                     $render_bg = new Imagick(Storage::disk('public')->path($media->physicalPath()));
                     $render_bg->setGravity($gravity);
@@ -83,7 +83,7 @@
                         $y2 = $property->position()->first()?->y2 ?? 1;
                         $columns = $x2 > $x1 ? $x2 - $x1 : 1;
                         $rows = $y2 > $y1 ? $y2 - $y1 : 1;
-                        $gravity = $template->media_gravity ?? 0;
+                        $gravity = $template->media_gravity ?? 1;
                         $layer->setGravity($gravity);
                         $layer->scaleImage($columns, $rows);
                         $render->compositeImage(
