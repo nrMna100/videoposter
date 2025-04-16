@@ -78,9 +78,9 @@
                         }
                         // Позиционирование
                         $x1 = $property->position()->first()?->x1 ?? 0;
-                        $x2 = $property->position()->first()?->x2 ?? 0;
+                        $x2 = $property->position()->first()?->x2 ?? 1;
                         $y1 = $property->position()->first()?->y1 ?? 0;
-                        $y2 = $property->position()->first()?->y2 ?? 0;
+                        $y2 = $property->position()->first()?->y2 ?? 1;
                         $gravity = $template->media_gravity ?? 0;
                         $render->setGravity($gravity);
                         $render->scaleImage($x2 - $x1, $y2 - $y1);
