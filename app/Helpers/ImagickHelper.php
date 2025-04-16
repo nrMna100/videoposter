@@ -84,8 +84,8 @@
                         $columns = $x2 > $x1 ? $x2 - $x1 : 1;
                         $rows = $y2 > $y1 ? $y2 - $y1 : 1;
                         $gravity = $template->media_gravity ?? 0;
-                        $render->setGravity($gravity);
-                        $render->scaleImage($columns, $rows);
+                        $layer->setGravity($gravity);
+                        $layer->scaleImage($columns, $rows);
                         $render->compositeImage(
                             $layer,
                             Imagick::COMPOSITE_OVER,
