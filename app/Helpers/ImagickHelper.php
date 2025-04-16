@@ -76,10 +76,20 @@
                         if ($property->data()->first()?->rotation) {
                             $layer->rotateImage(new ImagickPixel('transparent'), $property->data()->first()?->rotation);
                         }
-                        $render->compositeImage($layer,
+                        // Позиционирование
+                        $x1 = $property->position()->first()?->x1 ?? 0;
+                        $x2 = $property->position()->first()?->x2 ?? 0;
+                        $y1 = $property->position()->first()?->y1 ?? 0;
+                        $y2 = $property->position()->first()?->y2 ?? 0;
+                        $gravity = $template->media_gravity ?? 0;
+                        $render->setGravity($gravity);
+                        $render->scaleImage($x2 - $x1, $y2 - $y1);
+                        $render->compositeImage(
+                            $layer,
                             Imagick::COMPOSITE_OVER,
-                            $property->position()->first()?->x1,
-                            $property->position()->first()?->y1);
+                            $x1,
+                            $x2
+                        );
                     }
                 }
                 if ($property->type === 'rectangle') {
