@@ -83,7 +83,7 @@
                         $y2 = $property->position()->first()?->y2 ?? 1;
                         $columns = $x2 > $x1 ? $x2 - $x1 : 1;
                         $rows = $y2 > $y1 ? $y2 - $y1 : 1;
-                        $gravity = $template->media_gravity ?? 1;
+                        $gravity = $property->position()->first()?->gravity ?? 1;
                         $layer->setGravity($gravity);
                         $layer->scaleImage($columns, $rows);
                         $render->compositeImage(
