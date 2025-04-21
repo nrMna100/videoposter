@@ -2,6 +2,7 @@
 
 namespace App\Orchid\Screens\Property;
 
+use App\Models\Font;
 use App\Models\Property;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
@@ -9,6 +10,7 @@ use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Relation;
 use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Screen;
@@ -152,6 +154,10 @@ class PropertyEditScreen extends Screen
                         ->min(0)
                         ->title('Y радиус обводки')
                         ->type('number'),
+                    Relation::make('property.font_id')
+                        ->fromModel(Font::class, 'name', 'id')
+                        ->allowEmpty()
+                        ->title('Шрифт')
                 ])
             ]))
                 ->title('Информация о свойствах')

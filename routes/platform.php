@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
     use App\Orchid\Screens\Country\CountryListScreen;
+    use App\Orchid\Screens\Font\FontListScreen;
     use App\Orchid\Screens\Media\MediaListScreen;
     use App\Orchid\Screens\NotificationChannel\NotificationChannelListScreen;
     use App\Orchid\Screens\PlatformScreen;
@@ -94,6 +95,12 @@ declare(strict_types=1);
         ->breadcrumbs(fn(Trail $trail) => $trail
             ->push('Список шаблонов', route('template.list')))
         ->name('template.list');
+
+    // Font -> List
+    Route::screen('/font/list', FontListScreen::class)
+        ->breadcrumbs(fn(Trail $trail) => $trail
+            ->push('Список шрифтов', route('font.list')))
+        ->name('font.list');
 
     // Notification channel list
     Route::screen('/notification/channels/list', NotificationChannelListScreen::class)

@@ -45,6 +45,10 @@ class PlatformProvider extends OrchidServiceProvider
                 ->icon('file-post')
                 ->route('template.list'),
 
+            Menu::make('Список шрифтов')
+                ->icon('fonts')
+                ->route('font.list'),
+
             Menu::make('Каналы уведомлений')
                 ->icon('chat-left-dots')
                 ->route('platform.notification.channels')

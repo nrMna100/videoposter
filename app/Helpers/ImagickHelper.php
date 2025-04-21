@@ -142,10 +142,16 @@
                     $render->drawImage($layer);
                 }
                 if ($property->type === 'text') {
+                    $font = $property->font()->first();
+                    $font?->load('attachments');
                     $layer = new ImagickDraw();
                     $layer->setFillColor(new ImagickPixel($property->color()->first()?->font_color));
                     $layer->setFillOpacity($property->color()->first()?->font_transparency / 100);
-                    $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                    if ($font && $font->attachments()->first()) {
+                        $layer->setFont(Storage::path($font->attachments()->first()->physicalPath()));
+                    } else {
+                        $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                    }
                     $layer->setFontSize($property->data()->first()?->font_size);
                     $layer->setGravity($property->position()->first()?->gravity);
 

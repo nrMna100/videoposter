@@ -20,6 +20,7 @@ class Property extends Model
         'order',
         'type',
         'template_id',
+        'font_id'
     ];
 
 
@@ -49,6 +50,11 @@ class Property extends Model
     public function color(): HasOne
     {
         return $this->hasOne(PropertyColor::class);
+    }
+
+    public function font(): BelongsTo
+    {
+        return $this->belongsTo(Font::class);
     }
 
     public function data(): HasOne
