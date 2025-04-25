@@ -80,7 +80,6 @@ class PostEditScreen extends Screen
         ];
         foreach ($this->properties as $property) {
             $fields[] = Input::make('property.' . $property->id)
-                ->required()
                 ->max(255)
                 ->title($property->name)
                 ->value($property->text()->where('post_id', $this->post->id)->first()?->text)

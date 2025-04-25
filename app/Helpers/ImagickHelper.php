@@ -142,26 +142,29 @@
                     $render->drawImage($layer);
                 }
                 if ($property->type === 'text') {
-                    $font = $property->font()->first();
-                    $font?->load('attachments');
-                    $layer = new ImagickDraw();
-                    $layer->setFillColor(new ImagickPixel($property->color()->first()?->font_color));
-                    $layer->setFillOpacity($property->color()->first()?->font_transparency / 100);
-                    if ($font && $font->attachments()->first()) {
-                        $layer->setFont(Storage::path($font->attachments()->first()->physicalPath()));
-                    } else {
-                        $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
-                    }
-                    $layer->setFontSize($property->data()->first()?->font_size);
-                    $layer->setGravity($property->position()->first()?->gravity);
+                    if ($property->text()->where('post_id', $this->post->id)->first()?->text) {
+                        $font = $property->font()->first();
+                        $font?->load('attachments');
+                        $layer = new ImagickDraw();
+                        $layer->setFillColor(new ImagickPixel($property->color()->first()?->font_color));
+                        $layer->setFillOpacity($property->color()->first()?->font_transparency / 100);
+                        if ($font && $font->attachments()->first()) {
+                            $layer->setFont(Storage::path($font->attachments()->first()->physicalPath()));
+                        } else {
+                            $layer->setFont(storage_path('app/public/fonts/Rubik-Bold.ttf'));
+                        }
+                        $layer->setFontSize($property->data()->first()?->font_size);
+                        $layer->setGravity($property->position()->first()?->gravity);
 
-                    $angle = $property->data()->first()?->rotation ?? 0;
-                    $render->annotateImage(
-                        $layer,
-                        $property->position()->first()?->x1,
-                        $property->position()->first()?->y1,
-                        $angle,
-                        $property->text()->where('post_id', $this->post->id)->first()?->text);
+                        $angle = $property->data()->first()?->rotation ?? 0;
+                        $render->annotateImage(
+                            $layer,
+                            $property->position()->first()?->x1,
+                            $property->position()->first()?->y1,
+                            $angle,
+                            $property->text()->where('post_id', $this->post->id)->first()?->text
+                        );
+                    }
                 }
             }
 
