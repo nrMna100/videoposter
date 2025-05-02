@@ -5,7 +5,6 @@
     use App\Models\Post;
     use FFMpeg\Format\Video\X264;
     use Illuminate\Support\Facades\Storage;
-    use ProtoneMedia\LaravelFFMpeg\FFMpeg\CopyFormat;
     use ProtoneMedia\LaravelFFMpeg\Filters\WatermarkFactory;
     use ProtoneMedia\LaravelFFMpeg\Support\FFMpeg;
 
@@ -19,7 +18,7 @@
                     $watermark->open($watermark_path);
                 })
                 ->export()
-                ->inFormat(new CopyFormat)
+                ->inFormat((new X264)->setKiloBitrate(5000))
                 ->save($directory);
             Storage::delete($watermark_path);
             $post->render_path = $directory;
