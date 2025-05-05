@@ -18,7 +18,7 @@
                     $watermark->open($watermark_path);
                 })
                 ->export()
-                ->inFormat((new X264)->setKiloBitrate(5000))
+                ->inFormat((new X264)->setKiloBitrate(10000))
                 ->save($directory);
             Storage::delete($watermark_path);
             $post->render_path = $directory;
