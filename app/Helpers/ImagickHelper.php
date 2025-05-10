@@ -182,7 +182,8 @@
                     $this->post->render_path,
                     "/post/{$this->post->id}/{$time}.mp4",
                     $width,
-                    $height
+                    $height,
+                    $template->kilo_bitrate
                 );
             }
         }

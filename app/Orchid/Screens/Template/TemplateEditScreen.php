@@ -148,6 +148,11 @@ class TemplateEditScreen extends Screen
                             ->title('Позиция слоя')
                             ->type('number'),
                     ]),
+                    Input::make('template.kilo_bitrate')
+                        ->max(20000)
+                        ->min(0)
+                        ->title('Bitrate видео')
+                        ->type('number'),
                     Relation::make('roles')
                         ->fromModel(Role::class, 'name', 'id')
                         ->multiple()

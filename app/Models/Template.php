@@ -26,7 +26,8 @@ class Template extends Model
         'media_y1',
         'media_y2',
         'media_gravity',
-        'media_index'
+        'media_index',
+        'kilo_bitrate'
     ];
 
     public function posts(): hasMany
