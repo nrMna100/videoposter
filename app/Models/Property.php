@@ -29,6 +29,7 @@ class Property extends Model
      */
     public function delete(): ?bool
     {
+        $this->attachments()->delete();
         $this->position()->delete();
         $this->color()->delete();
         $this->data()->delete();

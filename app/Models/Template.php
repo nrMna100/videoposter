@@ -30,6 +30,15 @@ class Template extends Model
         'kilo_bitrate'
     ];
 
+    public function delete(): ?bool
+    {
+        $this->attachments()->delete();
+        $this->properties()->delete();
+        $this->posts()->delete();
+
+        return parent::delete();
+    }
+
     public function posts(): hasMany
     {
         return $this->hasMany(Post::class);

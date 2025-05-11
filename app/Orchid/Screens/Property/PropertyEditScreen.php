@@ -4,6 +4,8 @@ namespace App\Orchid\Screens\Property;
 
 use App\Models\Font;
 use App\Models\Property;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Orchid\Screen\Action;
@@ -63,6 +65,7 @@ class PropertyEditScreen extends Screen
      * The screen's layout elements.
      *
      * @return Layout[]|string[]
+     * @throws BindingResolutionException
      */
     public function layout(): iterable
     {
@@ -211,7 +214,7 @@ class PropertyEditScreen extends Screen
         ];
     }
 
-    public function save(Property $property, Request $request)
+    public function save(Property $property, Request $request): RedirectResponse | null
     {
 
         if ($request->get('position')) {
@@ -247,5 +250,6 @@ class PropertyEditScreen extends Screen
         );
 
         Alert::success('Элемент успешно отредактирован');
+        return null;
     }
 }
