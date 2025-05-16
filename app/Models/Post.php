@@ -26,6 +26,16 @@ class Post extends Model
         'render_type'
     ];
 
+    public function delete() {
+        $disk = Storage::disk('public');
+
+        if ($this->render_path !== null && $disk->exists($this->render_path)) {
+            return $disk->delete($this->render_path);
+        }
+
+        return parent::delete();
+    }
+
     public function media(): BelongsTo
     {
         return $this->belongsTo(Media::class);
