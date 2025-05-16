@@ -30,7 +30,7 @@ class Post extends Model
         $disk = Storage::disk('public');
 
         if ($this->render_path !== null && $disk->exists($this->render_path)) {
-            return $disk->delete($this->render_path);
+            return $disk->deleteDirectory("/post/{$this->id}/");
         }
 
         return parent::delete();
